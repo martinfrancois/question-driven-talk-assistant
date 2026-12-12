@@ -1,7 +1,6 @@
 # Question-Driven Talk Assistant
 
-[![Tests](https://github.com/martinfrancois/question-driven-talk-assistant/actions/workflows/test.yml/badge.svg)](https://github.com/martinfrancois/question-driven-talk-assistant/actions/workflows/test.yml)
-[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2Fmartinfrancois%2Fquestion-driven-talk-assistant.svg?type=shield)](https://app.fossa.com/projects/git%2Bgithub.com%2Fmartinfrancois%2Fquestion-driven-talk-assistant?ref=badge_shield)
+[![Tests](https://github.com/martinfrancois/question-driven-talk-assistant/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/martinfrancois/question-driven-talk-assistant/actions/workflows/test.yml) [![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2Fmartinfrancois%2Fquestion-driven-talk-assistant.svg?type=shield)](https://app.fossa.com/projects/git%2Bgithub.com%2Fmartinfrancois%2Fquestion-driven-talk-assistant?ref=badge_shield)
 
 A web application designed to help speakers manage audience questions during live sessions.
 Easily add, highlight, and track questions, with intuitive keyboard shortcuts and a clean interface optimized for both light and dark themes.
@@ -55,20 +54,13 @@ Supported Browsers: Chrome, Firefox
 15. **Accessing Help**:
     - Click the help icon in the bottom right corner or press `Ctrl + H` to open a pop-up window displaying all keyboard shortcuts and features for quick reference.
 
-### Accessibility Features
+### Accessibility
 
-This application is designed with accessibility in mind and includes numerous features to ensure it's usable by everyone, including users with disabilities and those who rely on assistive technologies:
+- After the guided tour, press `Tab` to reveal **Skip to content**, then `Enter` to focus the first question.
+- Each question field exposes its label and keyboard shortcuts to assistive technology through ARIA. When you move a question with `Ctrl + Shift + Up` or `Ctrl + Shift + Down`, a live region reports which question moved and in which direction.
+- Use `Ctrl + P` to enlarge the question text, `Ctrl + M` to shrink it and `Ctrl + D` to switch between light and dark themes.
 
-- **Skip Links**: Quick navigation bypass blocks that appear when pressing Tab, allowing users to jump directly to the main content area (WCAG 2.1, 2.4.1, Level A compliance).
-- **Comprehensive Keyboard Support**: All functionality is accessible via keyboard shortcuts, eliminating the need for mouse interaction.
-- **ARIA Attributes**: Extensive use of ARIA labels, descriptions, and live regions to provide context and feedback to screen readers.
-- **Semantic HTML**: Proper use of headings, labels, and form elements for clear document structure.
-- **Focus Management**: Visible focus indicators and logical tab order throughout the interface.
-- **Live Announcements**: ARIA live regions announce important state changes (like moving questions) to assistive technologies.
-- **High Contrast Support**: Compatible with high contrast mode and custom color schemes.
-- **Font Scaling**: Built-in font size controls that work with system-level accessibility settings.
-- **Screen Reader Optimized**: All interactive elements include descriptive labels and keyboard shortcut information.
-- **Alternative Text**: Meaningful descriptions for all visual elements and controls.
+See the [keyboard shortcuts](#keyboard-shortcuts-reference) and [known accessibility gaps](https://github.com/martinfrancois/question-driven-talk-assistant/issues/47).
 
 ### Keyboard Shortcuts Reference
 
