@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -47,6 +48,11 @@ function PWABadge() {
     setNeedRefresh(false);
   }
 
+  const update = useCallback(
+    () => void updateServiceWorker(true),
+    [updateServiceWorker],
+  );
+
   if (!needRefresh) {
     return null;
   }
@@ -73,7 +79,7 @@ function PWABadge() {
         <div className="flex space-x-3">
           <Button
             variant="confirmSafe"
-            onClick={() => void updateServiceWorker(true)}
+            onClick={update}
             aria-label="Update to the new version"
           >
             Update

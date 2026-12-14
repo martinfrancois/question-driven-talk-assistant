@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import Modal from "../ui/Modal.tsx";
 import { useClearQuestions } from "@/stores";
 import { useHotkeys } from "react-hotkeys-hook";
@@ -8,11 +8,19 @@ export function ClearQuestionsModal() {
 
   const [showClearModal, setShowClearModal] = useState<boolean>(false);
 
+  const openClearModal = useCallback(() => setShowClearModal(true), []);
+  const closeClearModal = useCallback(() => setShowClearModal(false), []);
+
+  const confirmClear = useCallback(() => {
+    clearQuestions();
+    setShowClearModal(false);
+  }, [clearQuestions]);
+
   useHotkeys(
     "ctrl+shift+backspace",
-    () => setShowClearModal(true),
+    openClearModal,
     { enableOnFormTags: true },
-    [setShowClearModal],
+    [openClearModal],
   );
 
   return (
@@ -20,11 +28,8 @@ export function ClearQuestionsModal() {
       title="Confirm Clear"
       message="Are you sure you want to clear the list?"
       confirmText="Clear"
-      onConfirm={() => {
-        clearQuestions();
-        setShowClearModal(false);
-      }}
-      onCancel={() => setShowClearModal(false)}
+      onConfirm={confirmClear}
+      onCancel={closeClearModal}
       isOpen={showClearModal}
     />
   );

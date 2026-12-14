@@ -1,6 +1,6 @@
 import HelpIcon from "./HelpIcon.tsx";
 import { HelpModal } from "./HelpModal.tsx";
-import { type JSX, useState } from "react";
+import { type JSX, useCallback, useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 
 /**
@@ -17,21 +17,18 @@ import { useHotkeys } from "react-hotkeys-hook";
 export const Help = (): JSX.Element => {
   const [showHelpModal, setShowHelpModal] = useState<boolean>(false);
 
+  const openHelpModal = useCallback(() => setShowHelpModal(true), []);
+  const closeHelpModal = useCallback(() => setShowHelpModal(false), []);
+
   // Add hotkey to show help
-  useHotkeys(
-    "ctrl+h",
-    () => setShowHelpModal(true),
-    { enableOnFormTags: true },
-    [setShowHelpModal],
-  );
+  useHotkeys("ctrl+h", openHelpModal, { enableOnFormTags: true }, [
+    openHelpModal,
+  ]);
 
   return (
     <>
-      <HelpIcon onClick={() => setShowHelpModal(true)} />
-      <HelpModal
-        isOpen={showHelpModal}
-        onClose={() => setShowHelpModal(false)}
-      />
+      <HelpIcon onClick={openHelpModal} />
+      <HelpModal isOpen={showHelpModal} onClose={closeHelpModal} />
     </>
   );
 };
