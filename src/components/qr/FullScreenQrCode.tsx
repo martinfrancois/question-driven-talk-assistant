@@ -1,5 +1,5 @@
 import { useQrCodeUrl } from "@/stores";
-import { useCallback, useState } from "react";
+import { useCallback, useState, type KeyboardEvent } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 import { QRCodeSVG } from "qrcode.react";
 
@@ -29,6 +29,15 @@ export function FullScreenQrCode() {
     [hideFullScreenQrCode],
   );
 
+  const handleOverlayKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLDivElement>) => {
+      if (event.key === "Escape") {
+        hideFullScreenQrCode();
+      }
+    },
+    [hideFullScreenQrCode],
+  );
+
   if (!(showFullScreenQr && qrCodeUrl)) {
     return null;
   }
@@ -37,6 +46,7 @@ export function FullScreenQrCode() {
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75"
       onClick={hideFullScreenQrCode}
+      onKeyDown={handleOverlayKeyDown}
       data-testid="fullscreen-qr-code"
       aria-modal
       aria-label={"Full Screen QR Code"}
