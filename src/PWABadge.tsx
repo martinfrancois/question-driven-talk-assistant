@@ -44,14 +44,11 @@ function PWABadge() {
     },
   });
 
-  function close() {
-    setNeedRefresh(false);
-  }
+  const close = useCallback(() => setNeedRefresh(false), [setNeedRefresh]);
 
-  const update = useCallback(
-    () => void updateServiceWorker(true),
-    [updateServiceWorker],
-  );
+  const update = useCallback(() => {
+    void updateServiceWorker(true);
+  }, [updateServiceWorker]);
 
   if (!needRefresh) {
     return null;

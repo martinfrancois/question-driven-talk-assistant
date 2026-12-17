@@ -84,8 +84,6 @@ const QuestionItem: FC<QuestionItemProps> = ({
   }, [question.text, fontSize, adjustHeight]);
 
   const [isFocused, setIsFocused] = useState(false);
-  const handleFocus = useCallback(() => setIsFocused(true), []);
-  const handleBlur = useCallback(() => setIsFocused(false), []);
   const [liveMessage, setLiveMessage] = useState("");
 
   /**
@@ -218,8 +216,8 @@ const QuestionItem: FC<QuestionItemProps> = ({
           updateQuestionText(question.id, newText);
           adjustHeight();
         }}
-        onFocus={handleFocus}
-        onBlur={handleBlur}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         onKeyDown={handleKeyPress}
         rows={1}
         spellCheck={false}
