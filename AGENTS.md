@@ -16,6 +16,7 @@
   - `**/*.spec.ts` and `**/*.spec.tsx` – unit and component tests.
 - `e2e/` – Playwright end-to-end tests.
 - `public/` – static assets served at runtime.
+- `scripts/` – repository tooling that workflows run, with its tests next to it.
 - Config files: `vite.config.ts`, `vitest.config.ts`, `playwright.config.ts`, `tailwind.config.*`, `tsconfig*.json`.
 
 ## Tooling and Code Style
@@ -80,3 +81,5 @@ Other checks (type checking, tests, build) are unnecessary.
 ## Continuous Integration
 
 GitHub Actions execute the same workflow: lint → format check → type check → build → install Playwright browsers → unit tests → property-based tests → start preview server → end-to-end tests. Matching these steps locally increases the likelihood of passing CI.
+
+The dependency audit workflow is separate and isn't a pull request check. It runs `bun audit` on `main` every Monday and whenever `bun.lock` changes there, because Dependabot doesn't read `bun.lock`. While `bun audit` reports advisories, it keeps one open issue labelled `security` that lists them, and it closes that issue once the lockfile is clean. To see the report for another commit without touching the issue, run `scripts/bun-audit-issue/main.ts` locally as the comment at its top describes.

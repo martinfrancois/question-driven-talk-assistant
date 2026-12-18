@@ -153,6 +153,7 @@ bun dev
   - `src/App.tsx`: Main application file
   - `src/**/*.spec.ts(x)`: Unit tests
   - `e2e`: Playwright end-to-end tests
+  - `scripts`: Repository tooling that workflows run, with its tests next to it
 - **Styling**:
   - `tailwind`
   - `shadcn/ui`

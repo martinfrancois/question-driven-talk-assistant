@@ -20,6 +20,6 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "e2e", "__mocks__", "playwright.config.ts"],
+  "include": ["src", "e2e", "scripts", "__mocks__", "playwright.config.ts"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

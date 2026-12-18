@@ -1,0 +1,45 @@
+{
+  "glob": [
+    {
+      "id": 1250742,
+      "url": "https://github.com/advisories/GHSA-3g3m-2fjr-6pw4",
+      "title": "Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal",
+      "severity": "moderate",
+      "vulnerable_versions": ">=9.0.0 <13.0.7",
+      "cwe": ["CWE-400"],
+      "cvss": { "score": 0, "vectorString": null }
+    },
+    {
+      "id": 1251594,
+      "url": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g",
+      "title": "Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces",
+      "severity": "moderate",
+      "vulnerable_versions": "<=14.0.5",
+      "cwe": ["CWE-20", "CWE-693"],
+      "cvss": { "score": 0, "vectorString": null }
+    }
+  ],
+  "minimatch": [
+    {
+      "id": 1244623,
+      "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+      "title": "minimatch has potential denial of service via globparts amplification",
+      "severity": "moderate",
+      "vulnerable_versions": ">=7.0.0 <11.0.1",
+      "cwe": ["CWE-405"],
+      "cvss": { "score": 0, "vectorString": null }
+    },
+    {
+      "id": 1251034,
+      "url": "https://github.com/advisories/GHSA-c859-jr93-m5j4",
+      "title": "minimatch: minimatch.escape() output matches more or less than the literal input",
+      "severity": "moderate",
+      "vulnerable_versions": ">=7.4.0 <=11.0.7",
+      "cwe": ["CWE-116"],
+      "cvss": {
+        "score": 5.4,
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N"
+      }
+    }
+  ]
+}
