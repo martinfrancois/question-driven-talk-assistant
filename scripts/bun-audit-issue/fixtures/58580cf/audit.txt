@@ -1,0 +1,21 @@
+bun audit v1.4.5 (a7733435c)
+
+glob@11.1.0
+  vite-plugin-pwa > workbox-build > glob
+  moderate: Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal (>=9.0.0 <13.0.7) - https://github.com/advisories/GHSA-3g3m-2fjr-6pw4
+  moderate: Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces (<=14.0.5) - https://github.com/advisories/GHSA-c6wh-w8c3-cv3g
+
+minimatch@3.1.5, 11.0.10, 5.1.9, 10.2.6
+  @eslint/eslintrc > minimatch
+  eslint > @eslint/config-array > minimatch
+  eslint-plugin-react > minimatch
+  @typescript-eslint/parser > @typescript-eslint/typescript-estree > minimatch
+  @typescript-eslint/eslint-plugin > @typescript-eslint/utils > @typescript-eslint/typescript-estree > minimatch
+  vite-plugin-pwa > workbox-build > glob > minimatch
+  moderate: minimatch has potential denial of service via globparts amplification (>=7.0.0 <11.0.1) - https://github.com/advisories/GHSA-g3hv-75wg-m249
+  moderate: minimatch: minimatch.escape() output matches more or less than the literal input (>=7.4.0 <=11.0.7) - https://github.com/advisories/GHSA-c859-jr93-m5j4
+
+4 vulnerabilities (4 moderate)
+
+  bun audit fix           upgrade the vulnerable packages within their ranges
+  bun audit fix --latest  also cross major versions

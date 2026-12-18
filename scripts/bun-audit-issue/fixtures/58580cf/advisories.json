@@ -1,0 +1,62 @@
+[
+  {
+    "ghsa_id": "GHSA-3g3m-2fjr-6pw4",
+    "vulnerabilities": [
+      {
+        "first_patched_version": "14.0.2",
+        "package": {
+          "ecosystem": "npm",
+          "name": "glob"
+        },
+        "vulnerable_version_range": ">= 14.0.0, <= 14.0.1"
+      },
+      {
+        "first_patched_version": "13.0.7",
+        "package": {
+          "ecosystem": "npm",
+          "name": "glob"
+        },
+        "vulnerable_version_range": ">= 9.0.0, < 13.0.7"
+      }
+    ]
+  },
+  {
+    "ghsa_id": "GHSA-c6wh-w8c3-cv3g",
+    "vulnerabilities": [
+      {
+        "first_patched_version": "14.0.6",
+        "package": {
+          "ecosystem": "npm",
+          "name": "glob"
+        },
+        "vulnerable_version_range": "<= 14.0.5"
+      }
+    ]
+  },
+  {
+    "ghsa_id": "GHSA-g3hv-75wg-m249",
+    "vulnerabilities": [
+      {
+        "first_patched_version": "11.0.1",
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": ">= 7.0.0, < 11.0.1"
+      }
+    ]
+  },
+  {
+    "ghsa_id": "GHSA-c859-jr93-m5j4",
+    "vulnerabilities": [
+      {
+        "first_patched_version": "11.0.8",
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": ">= 7.4.0, <= 11.0.7"
+      }
+    ]
+  }
+]

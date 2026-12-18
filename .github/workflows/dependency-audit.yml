@@ -1,0 +1,51 @@
+name: Dependency audit
+# Runs `bun audit` on main and keeps one open issue that lists the advisories for
+# packages in bun.lock, transitive ones included, and closes it once there are none.
+# Dependabot doesn't read bun.lock, see issue #1216. Not a pull request check, so a
+# new advisory doesn't block unrelated work. The logic is in scripts/bun-audit-issue.
+on:
+  schedule:
+    # Mondays at 06:41 UTC, 07:41 or 08:41 in Zurich.
+    - cron: "41 6 * * 1"
+  push:
+    branches: [main]
+    paths:
+      - bun.lock
+      - .github/workflows/dependency-audit.yml
+      - scripts/bun-audit-issue/**
+  workflow_dispatch:
+permissions: {}
+# Runs on main queue behind each other, so two never create the issue twice. A manual
+# run on another branch gets its own group, so it can't replace a pending run on main.
+concurrency:
+  group: dependency-audit-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  audit:
+    # The issue reports main, so a manual run on another branch does nothing.
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Opens, updates and closes the audit issue.
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          # Resolved from packageManager in package.json rather than "latest", so CI runs
+          # the same bun as local checkouts and a bun release is not adopted the day it
+          # ships. The cooldown in bunfig.toml needs bun 1.3.0+ to have any effect.
+          bun-version-file: package.json
+      # Only for the script's own dependencies; bun audit reads bun.lock directly.
+      - name: Install dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Audit and update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SYNC_ISSUE: "true"
+        run: bun scripts/bun-audit-issue/main.ts
