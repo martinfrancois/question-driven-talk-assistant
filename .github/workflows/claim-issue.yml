@@ -10,6 +10,6 @@ jobs:
     permissions:
       issues: write
       pull-requests: read
-    uses: martinfrancois/.github/.github/workflows/claim-issue.yml@423c307b43882072b0dcb6a3e091d483d9dca059 # v1.3.0
+    uses: martinfrancois/.github/.github/workflows/claim-issue.yml@a41c22c08596066340b960ffbd97ecf14515ad14 # v1.4.1
     with:
       max-open-claims: 3
