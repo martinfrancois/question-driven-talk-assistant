@@ -1,6 +1,9 @@
 import { test, expect } from "@playwright/test";
 import { QrCodeComponentPage } from "./pageobjects/QrCodeComponentPage";
 import { MainLayoutPage } from "./pageobjects/MainLayoutPage";
+import { HelpModalPage } from "./pageobjects/HelpModalPage";
+import { QuestionItemPage } from "./pageobjects/QuestionItemPage";
+import { QuestionListPage } from "./pageobjects/QuestionListPage";
 import { StorageName } from "@/stores";
 
 test.describe("MainLayout e2e tests", () => {
@@ -168,4 +171,58 @@ test.describe("MainLayout e2e tests that seed localStorage", () => {
     // then
     await expect(mainLayoutPage.fullscreenQrCode).toBeHidden();
   });
+
+  test("keeps typing and Tab inside the QR dialog until the backdrop is clicked", async ({
+    page,
+  }) => {
+    await new QrCodeComponentPage(page).gotoWithExampleQrCodeUrl();
+    const question = new QuestionItemPage(
+      page,
+      undefined,
+      new QuestionListPage(page).questionItems.first(),
+    );
+    await question.focusTextarea();
+    await page.keyboard.press("Control+q");
+    const qr = mainLayoutPage.fullscreenQrCode;
+    const focusedQr = qr.and(page.locator(":focus-within"));
+    await expect(focusedQr).toBeVisible();
+    await expect(qr).toHaveAccessibleName("Full Screen QR Code");
+    await page.keyboard.type("test");
+    for (const key of ["Tab", "Shift+Tab"]) {
+      await page.keyboard.press(key);
+      await expect(focusedQr).toBeVisible();
+    }
+
+    await qr.click({ position: { x: 5, y: 5 } });
+    await expect(qr).toBeHidden();
+    await expect(question.textarea).toBeFocused();
+    await expect(question.textarea).toHaveValue("");
+  });
+
+  for (const first of ["Help", "QR code"]) {
+    test(`Escape closes only the top dialog when ${first} opens first`, async ({
+      page,
+    }) => {
+      await new QrCodeComponentPage(page).gotoWithExampleQrCodeUrl();
+      const help = new HelpModalPage(page).modal;
+      const qr = mainLayoutPage.fullscreenQrCode;
+      const [bottom, top] = first === "Help" ? [help, qr] : [qr, help];
+      const focused = page.locator(":focus-within");
+      await page.keyboard.press(first === "Help" ? "Control+h" : "Control+q");
+      await expect(bottom.and(focused)).toBeVisible();
+      await page.keyboard.press(first === "Help" ? "Control+q" : "Control+h");
+      await expect(top.and(focused)).toBeVisible();
+      await expect(bottom).toHaveAttribute("aria-hidden", "true");
+      // Check that the last dialog also receives pointer events at the center.
+      await top.click({ trial: true });
+      await page.keyboard.press("Tab");
+      await expect(top.and(focused)).toBeVisible();
+
+      await page.keyboard.press("Escape");
+      await expect(top).toBeHidden();
+      await expect(bottom.and(focused)).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(bottom).toBeHidden();
+    });
+  }
 });
