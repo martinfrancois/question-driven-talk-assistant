@@ -15,4 +15,4 @@ jobs:
     permissions:
       issues: read
       pull-requests: write
-    uses: martinfrancois/.github/.github/workflows/pr-claim-check.yml@a41c22c08596066340b960ffbd97ecf14515ad14 # v1.4.1
+    uses: martinfrancois/.github/.github/workflows/pr-claim-check.yml@cb051d7888d6079fdab98e0b81c24a08a579bd27 # v1.5.0
