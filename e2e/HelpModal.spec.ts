@@ -51,4 +51,25 @@ test.describe("HelpModal e2e tests", () => {
     await helpModalPage.expectTourCompleted(false);
     await expect(guidedTourPage.nextButton).toBeVisible();
   });
+
+  test("should wrap keyboard focus in both directions", async ({ page }) => {
+    // given
+    await helpModalPage.open(true);
+    const shortcuts = helpModalPage.modal
+      .locator("[tabindex='0']")
+      .filter({ hasText: "Shortcut" });
+    await expect(shortcuts).toBeFocused();
+
+    // when
+    await page.keyboard.press("Shift+Tab");
+
+    // then
+    await expect(helpModalPage.restartTourButton).toBeFocused();
+
+    // when
+    await page.keyboard.press("Tab");
+
+    // then
+    await expect(shortcuts).toBeFocused();
+  });
 });

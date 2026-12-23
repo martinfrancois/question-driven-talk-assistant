@@ -76,7 +76,7 @@ export const HelpModal = ({ isOpen, onClose }: HelpModalProps): JSX.Element => {
         data-testid="help-modal"
         className={`${darkModeClassName} max-w-6xl bg-white text-neutral-950 dark:bg-neutral-800 dark:text-neutral-50`}
       >
-        <SelectableTextFocusLock autoFocus={false} noFocusGuards>
+        <SelectableTextFocusLock autoFocus={false}>
           <DialogHeader>
             <DialogTitle className="pl-4 text-2xl font-semibold text-neutral-950 dark:text-neutral-50">
               Help
