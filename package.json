@@ -96,7 +96,7 @@
     "workbox-window": "7.4.1"
   },
   "overrides": {
-    "glob": "15.0.3",
+    "glob": "15.0.5",
     "sharp": "0.35.6",
     "sharp-ico": "0.1.5"
   },
