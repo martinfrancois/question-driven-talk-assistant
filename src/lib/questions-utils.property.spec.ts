@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import type { Question } from "@/stores";
 import { reorderQuestionsByIds } from "./questions-utils.ts";
 
@@ -27,8 +27,8 @@ const moveArb = questionsArb(2).chain((questions) =>
 );
 
 describe("questions-utils (properties)", () => {
-  it("moves the dragged question to the drop position and keeps the others in order", () => {
-    fc.assert(
+  it("moves the dragged question to the drop position and keeps the others in order", async () => {
+    await fc.assert(
       fc.property(moveArb, ([questions, from, to]) => {
         const result = reorderQuestionsByIds(
           questions,
@@ -47,8 +47,8 @@ describe("questions-utils (properties)", () => {
     );
   });
 
-  it("returns the same list when the drag ends over nothing", () => {
-    fc.assert(
+  it("returns the same list when the drag ends over nothing", async () => {
+    await fc.assert(
       fc.property(
         questionsArb(1),
         fc.constantFrom(null, undefined),
@@ -61,8 +61,8 @@ describe("questions-utils (properties)", () => {
     );
   });
 
-  it("returns the same list when a question is dropped on itself", () => {
-    fc.assert(
+  it("returns the same list when a question is dropped on itself", async () => {
+    await fc.assert(
       fc.property(questionsArb(1), (questions) => {
         const id = questions[0].id;
         expect(reorderQuestionsByIds(questions, id, id)).toBe(questions);
@@ -70,8 +70,8 @@ describe("questions-utils (properties)", () => {
     );
   });
 
-  it("returns the same list when either id is not in it", () => {
-    fc.assert(
+  it("returns the same list when either id is not in it", async () => {
+    await fc.assert(
       fc.property(
         questionsArb(1),
         fc.string({ minLength: 1 }),

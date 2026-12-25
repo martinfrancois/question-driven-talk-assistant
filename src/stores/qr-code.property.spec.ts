@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { renderHook, act } from "@testing-library/react";
 import {
   useQrCodeUrl,
@@ -9,7 +9,7 @@ import {
 } from "./qr-code.ts";
 
 describe("qr-code store (properties)", () => {
-  it("setters write new url and size", () => {
+  it("setters write new url and size", async () => {
     const { result } = renderHook(() => {
       const url = useQrCodeUrl();
       const setUrl = useSetQrCodeUrl();
@@ -18,7 +18,7 @@ describe("qr-code store (properties)", () => {
       return { url, setUrl, size, setSize };
     });
 
-    fc.assert(
+    await fc.assert(
       fc.property(fc.string(), fc.integer({ min: 0, max: 1000 }), (url, n) => {
         act(() => result.current.setUrl(url));
         expect(result.current.url).toBe(url);

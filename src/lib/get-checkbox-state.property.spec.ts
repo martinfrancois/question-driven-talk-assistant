@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { getCheckboxState } from "./get-checkbox-state.ts";
 import type { Question } from "@/stores";
 
 describe("getCheckboxState", () => {
-  it("returns consistent messages based on question state (property)", () => {
-    fc.assert(
+  it("returns consistent messages based on question state (property)", async () => {
+    await fc.assert(
       fc.property(
         fc.record({
           id: fc.string(),

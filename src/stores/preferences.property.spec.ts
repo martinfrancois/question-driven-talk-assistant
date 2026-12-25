@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { renderHook, act } from "@testing-library/react";
 import {
   useFontSize,
@@ -15,8 +15,8 @@ const MIN_FONT_SIZE = 12;
 const FONT_SIZE_STEP = 2;
 
 describe("preferences store (properties)", () => {
-  it("any sequence of font size changes steps by 2 and never drops below 12", () => {
-    fc.assert(
+  it("any sequence of font size changes steps by 2 and never drops below 12", async () => {
+    await fc.assert(
       fc.property(fc.array(fc.boolean(), { maxLength: 60 }), (increases) => {
         const { result, unmount } = renderHook(() => ({
           font: useFontSize(),

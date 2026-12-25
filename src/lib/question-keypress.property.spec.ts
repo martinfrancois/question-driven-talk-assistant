@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import {
   decideBackspaceAction,
   decideEnterAction,
@@ -10,8 +10,8 @@ import {
 } from "./question-keypress.ts";
 
 describe("question-keypress decisions (properties)", () => {
-  it("decideBackspaceAction returns prevent on first line when multiline empty", () => {
-    fc.assert(
+  it("decideBackspaceAction returns prevent on first line when multiline empty", async () => {
+    await fc.assert(
       fc.property(
         fc.record({
           textareaValue: fc.string(),
@@ -33,8 +33,8 @@ describe("question-keypress decisions (properties)", () => {
     );
   });
 
-  it("decideBackspaceAction updates text when multiline empty and cursor > 0", () => {
-    fc.assert(
+  it("decideBackspaceAction updates text when multiline empty and cursor > 0", async () => {
+    await fc.assert(
       fc.property(
         fc.string(),
         fc.integer({ min: 1, max: 50 }),
@@ -58,8 +58,8 @@ describe("question-keypress decisions (properties)", () => {
     );
   });
 
-  it("decideBackspaceAction deletes question when empty and multiple questions", () => {
-    fc.assert(
+  it("decideBackspaceAction deletes question when empty and multiple questions", async () => {
+    await fc.assert(
       fc.property(
         fc
           .integer({ min: 2, max: 8 })
@@ -92,8 +92,8 @@ describe("question-keypress decisions (properties)", () => {
     );
   });
 
-  it("decideBackspaceAction keeps the only question and blocks the key", () => {
-    fc.assert(
+  it("decideBackspaceAction keeps the only question and blocks the key", async () => {
+    await fc.assert(
       fc.property(
         fc.stringMatching(/^[ \t]*$/),
         fc.nat(),
@@ -112,8 +112,8 @@ describe("question-keypress decisions (properties)", () => {
     );
   });
 
-  it("decideBackspaceAction returns none otherwise", () => {
-    fc.assert(
+  it("decideBackspaceAction returns none otherwise", async () => {
+    await fc.assert(
       fc.property(
         fc.string(),
         fc.integer({ min: 0, max: 100 }),
@@ -132,8 +132,8 @@ describe("question-keypress decisions (properties)", () => {
     );
   });
 
-  it("decideEnterAction inserts below only when current non-empty and next missing or non-empty", () => {
-    fc.assert(
+  it("decideEnterAction inserts below only when current non-empty and next missing or non-empty", async () => {
+    await fc.assert(
       fc.property(
         fc.string(),
         fc.boolean(),
@@ -157,8 +157,8 @@ describe("question-keypress decisions (properties)", () => {
     );
   });
 
-  it("decideTabAction respects shiftKey, edges and creation rule", () => {
-    fc.assert(
+  it("decideTabAction respects shiftKey, edges and creation rule", async () => {
+    await fc.assert(
       fc.property(
         fc.boolean(),
         fc.integer({ min: 0, max: 10 }),

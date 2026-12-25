@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { renderHook, act } from "@testing-library/react";
 import {
   useQuestions,
@@ -16,7 +16,7 @@ import {
 } from "./questions.ts";
 
 describe("questions store (properties)", () => {
-  it("setQuestions replaces list and updateQuestionText mutates by id", () => {
+  it("setQuestions replaces list and updateQuestionText mutates by id", async () => {
     const { result } = renderHook(() => {
       const qs = useQuestions();
       const setQs = useSetQuestions();
@@ -31,7 +31,7 @@ describe("questions store (properties)", () => {
       return { qs, setQs, upd, insert, add, remove, up, down, toggle, clear };
     });
 
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.array(
           fc.record({

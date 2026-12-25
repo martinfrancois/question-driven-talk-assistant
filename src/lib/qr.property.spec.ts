@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import {
   clampQrSize,
   computeResizeDelta,
@@ -8,8 +8,8 @@ import {
 } from "./qr.ts";
 
 describe("qr utils", () => {
-  it("clampQrSize always returns within [MIN, MAX] and is idempotent", () => {
-    fc.assert(
+  it("clampQrSize always returns within [MIN, MAX] and is idempotent", async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: -10_000, max: 10_000 }), (n) => {
         const c = clampQrSize(n);
         expect(c).toBeGreaterThanOrEqual(MIN_QR_CODE_SIZE);
@@ -19,8 +19,8 @@ describe("qr utils", () => {
     );
   });
 
-  it("computeResizeDelta matches max-based rule for each direction", () => {
-    fc.assert(
+  it("computeResizeDelta matches max-based rule for each direction", async () => {
+    await fc.assert(
       fc.property(
         fc.record({
           direction: fc.constantFrom(
