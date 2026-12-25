@@ -133,6 +133,22 @@ describe("FullScreenQrCode", () => {
     expect(overlay()).toBeNull();
   });
 
+  it("stays closed after clearing and replacing the URL of an open QR code", async () => {
+    await renderWithUrl("https://example.com/first");
+    await toggle();
+    expect(overlay()).not.toBeNull();
+
+    setUrl("");
+    expect(overlay()).toBeNull();
+    setUrl("https://example.com/second");
+    expect(overlay()).toBeNull();
+
+    await toggle();
+    expect(overlay()).not.toBeNull();
+    await toggle();
+    expect(overlay()).toBeNull();
+  });
+
   it("exposes itself as a labelled modal dialog", async () => {
     await renderWithUrl("https://example.com/talk");
 

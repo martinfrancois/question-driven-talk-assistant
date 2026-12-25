@@ -7,16 +7,15 @@ import { QRCodeSVG } from "qrcode.react";
 
 export function FullScreenQrCode() {
   const qrCodeUrl = useQrCodeUrl();
+  return qrCodeUrl ? <QrCodeDialog qrCodeUrl={qrCodeUrl} /> : null;
+}
+
+function QrCodeDialog({ qrCodeUrl }: { qrCodeUrl: string }) {
   const [showFullScreenQr, setShowFullScreenQr] = useState(false);
 
   useHotkeys("ctrl+q", () => setShowFullScreenQr((prev) => !prev), {
-    enabled: Boolean(qrCodeUrl),
     enableOnFormTags: true,
   });
-
-  if (!qrCodeUrl) {
-    return null;
-  }
 
   return (
     <Dialog.Root open={showFullScreenQr} onOpenChange={setShowFullScreenQr}>
