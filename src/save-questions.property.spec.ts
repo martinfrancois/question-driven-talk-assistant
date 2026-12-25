@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import {
   generateFileName,
   generateMarkdownContent,
@@ -8,8 +8,8 @@ import {
 import type { Question } from "./stores";
 
 describe("generateFileName (properties)", () => {
-  it("creates sanitized file names for any title and date", () => {
-    fc.assert(
+  it("creates sanitized file names for any title and date", async () => {
+    await fc.assert(
       fc.property(
         // Weighted toward spaces and dashes so titles often start or end with them.
         fc.oneof(
@@ -36,9 +36,9 @@ describe("generateFileName (properties)", () => {
 });
 
 describe("generateMarkdownContent (properties)", () => {
-  it("lists each question as a list item and preserves checkbox state", () => {
+  it("lists each question as a list item and preserves checkbox state", async () => {
     const date = new Date(2023, 4, 15);
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.array(
           fc.record({
@@ -66,11 +66,11 @@ describe("generateMarkdownContent (properties)", () => {
     );
   });
 
-  it("starts with the title heading, the footer and the date", () => {
+  it("starts with the title heading, the footer and the date", async () => {
     const min = Date.parse("1970-01-01T00:00:00.000Z");
     const max = Date.parse("2100-12-31T23:59:59.999Z");
     const dateMsArb = fc.integer({ min, max });
-    fc.assert(
+    await fc.assert(
       fc.property(fc.string(), fc.string(), dateMsArb, (title, footer, ms) => {
         const date = new Date(ms);
         const md = generateMarkdownContent(title, footer, date, []);
@@ -109,7 +109,7 @@ describe("generateMarkdownContent (properties)", () => {
 describe("saveFile (properties)", () => {
   it("uses File System Access API when available", async () => {
     await fc.assert(
-      fc.asyncProperty(fc.string(), fc.string(), async (fileName, content) => {
+      fc.property(fc.string(), fc.string(), async (fileName, content) => {
         const writable = {
           write: vi.fn().mockResolvedValue(undefined),
           close: vi.fn().mockResolvedValue(undefined),
@@ -130,7 +130,7 @@ describe("saveFile (properties)", () => {
 
   it("falls back to anchor download when API not available", async () => {
     await fc.assert(
-      fc.asyncProperty(fc.string(), fc.string(), async (fileName, content) => {
+      fc.property(fc.string(), fc.string(), async (fileName, content) => {
         const origCreate = document.createElement.bind(document);
         const anchor = document.createElement("a");
         const clickSpy = vi
@@ -193,7 +193,7 @@ describe("saveFile (properties)", () => {
 
   it("logs error when saveFile fails", async () => {
     await fc.assert(
-      fc.asyncProperty(fc.string(), fc.string(), async (fileName, content) => {
+      fc.property(fc.string(), fc.string(), async (fileName, content) => {
         const errSpy = vi.spyOn(console, "error").mockImplementation(vi.fn());
         vi.stubGlobal(
           "showSaveFilePicker",

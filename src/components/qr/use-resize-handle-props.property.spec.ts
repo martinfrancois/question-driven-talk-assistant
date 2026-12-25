@@ -1,5 +1,5 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { renderHook, act } from "@testing-library/react";
 import {
   clampQrSize,
@@ -76,8 +76,8 @@ afterEach(() => {
 });
 
 describe("useResizeHandleProps (properties)", () => {
-  it("arrow keys change the size by the step and clamp it", () => {
-    fc.assert(
+  it("arrow keys change the size by the step and clamp it", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 0, max: MAX_QR_CODE_SIZE + 50 }),
         fc.constantFrom(...GROWING_KEYS, ...SHRINKING_KEYS),
@@ -101,8 +101,8 @@ describe("useResizeHandleProps (properties)", () => {
     );
   });
 
-  it("each key press starts from the size the previous one committed", () => {
-    fc.assert(
+  it("each key press starts from the size the previous one committed", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 0, max: MAX_QR_CODE_SIZE + 50 }),
         fc.array(
@@ -137,8 +137,8 @@ describe("useResizeHandleProps (properties)", () => {
     );
   });
 
-  it("ignores keys other than the arrows", () => {
-    fc.assert(
+  it("ignores keys other than the arrows", async () => {
+    await fc.assert(
       fc.property(
         fc
           .string()
@@ -160,8 +160,8 @@ describe("useResizeHandleProps (properties)", () => {
     );
   });
 
-  it("a drag commits the clamped size of the summed pointer deltas on end", () => {
-    fc.assert(
+  it("a drag commits the clamped size of the summed pointer deltas on end", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: MIN_QR_CODE_SIZE, max: MAX_QR_CODE_SIZE }),
         fc.constantFrom<ResizeDirection>("bottom-right", "bottom-left"),

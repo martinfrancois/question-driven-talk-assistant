@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { renderHook, act } from "@testing-library/react";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import {
   useTourCompleted,
   useCompleteTour,
@@ -8,8 +8,8 @@ import {
 } from "./onboarding.ts";
 
 describe("onboarding store (property)", () => {
-  it("final state equals last action in any sequence of complete/restart", () => {
-    fc.assert(
+  it("final state equals last action in any sequence of complete/restart", async () => {
+    await fc.assert(
       fc.property(fc.array(fc.boolean(), { maxLength: 50 }), (actions) => {
         const { result, unmount } = renderHook(() => ({
           completed: useTourCompleted(),

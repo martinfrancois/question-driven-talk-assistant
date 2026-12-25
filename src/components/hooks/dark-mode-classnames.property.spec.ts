@@ -1,12 +1,12 @@
 import { describe, it, expect } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { renderHook, act } from "@testing-library/react";
 import { useDarkMode, useToggleDarkMode } from "@/stores";
 import { useDarkModeClassName } from "./dark-mode-classnames.ts";
 
 describe("useDarkModeClassName (property)", () => {
-  it("follows the dark mode flag through any sequence of toggles", () => {
-    fc.assert(
+  it("follows the dark mode flag through any sequence of toggles", async () => {
+    await fc.assert(
       fc.property(fc.nat({ max: 20 }), (toggles) => {
         const { result, unmount } = renderHook(() => ({
           className: useDarkModeClassName(),

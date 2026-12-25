@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { renderQuestionTextareas } from "@/test-utils/question-textareas.ts";
 
 // Small alphabet so blank, single-line and multi-line questions all show up.
@@ -65,8 +65,8 @@ afterEach(() => {
 });
 
 describe("handleKeyPress (properties)", () => {
-  it("Tab and Shift+Tab never let focus leave the question list", () => {
-    fc.assert(
+  it("Tab and Shift+Tab never let focus leave the question list", async () => {
+    await fc.assert(
       fc.property(questionList, fc.boolean(), (list, shiftKey) => {
         pressIn(
           list,
@@ -84,8 +84,8 @@ describe("handleKeyPress (properties)", () => {
     );
   });
 
-  it("Enter never reaches the browser and inserts at most one question, right below", () => {
-    fc.assert(
+  it("Enter never reaches the browser and inserts at most one question, right below", async () => {
+    await fc.assert(
       fc.property(questionList, (list) => {
         pressIn(list, "Enter", {}, ({ preventDefault, store }) => {
           const { texts, index } = list;
@@ -107,8 +107,8 @@ describe("handleKeyPress (properties)", () => {
     );
   });
 
-  it("Backspace in a blank single-line question never reaches the browser and keeps the last question", () => {
-    fc.assert(
+  it("Backspace in a blank single-line question never reaches the browser and keeps the last question", async () => {
+    await fc.assert(
       fc.property(
         questionList.filter(
           ({ texts, index }) =>
@@ -131,8 +131,8 @@ describe("handleKeyPress (properties)", () => {
     );
   });
 
-  it("Backspace in a blank multi-line question never reaches the browser, removes only the character before the caret and keeps the question", () => {
-    fc.assert(
+  it("Backspace in a blank multi-line question never reaches the browser, removes only the character before the caret and keeps the question", async () => {
+    await fc.assert(
       fc.property(
         questionList.filter(({ texts, index }) =>
           isBlankMultiLine(texts[index]),
@@ -167,8 +167,8 @@ describe("handleKeyPress (properties)", () => {
     );
   });
 
-  it("arrow keys take over only on the boundary line and move to the neighbouring question", () => {
-    fc.assert(
+  it("arrow keys take over only on the boundary line and move to the neighbouring question", async () => {
+    await fc.assert(
       fc.property(
         questionList,
         fc.constantFrom("ArrowUp", "ArrowDown"),
@@ -193,8 +193,8 @@ describe("handleKeyPress (properties)", () => {
     );
   });
 
-  it("leaves every key with Ctrl or Alt except Backspace to other handlers", () => {
-    fc.assert(
+  it("leaves every key with Ctrl or Alt except Backspace to other handlers", async () => {
+    await fc.assert(
       fc.property(
         questionList,
         fc.constantFrom("Enter", "Tab", "ArrowUp", "ArrowDown"),
@@ -217,8 +217,8 @@ describe("handleKeyPress (properties)", () => {
     );
   });
 
-  it("tolerates neighbouring questions whose textareas are not mounted yet", () => {
-    fc.assert(
+  it("tolerates neighbouring questions whose textareas are not mounted yet", async () => {
+    await fc.assert(
       fc.property(
         questionList,
         fc.constantFrom("Backspace", "Enter", "Tab", "ArrowUp", "ArrowDown"),

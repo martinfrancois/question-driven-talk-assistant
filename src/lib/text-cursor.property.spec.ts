@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import {
   isMultiLineAndEmptyText,
   totalLines,
@@ -8,8 +8,8 @@ import {
 } from "./text-cursor.ts";
 
 describe("text-cursor utilities", () => {
-  it("totalLines counts newline-separated segments", () => {
-    fc.assert(
+  it("totalLines counts newline-separated segments", async () => {
+    await fc.assert(
       fc.property(fc.array(fc.string(), { maxLength: 10 }), (parts) => {
         const text = parts.join("\n");
         expect(totalLines(text)).toBe(Math.max(1, parts.length));
@@ -17,8 +17,8 @@ describe("text-cursor utilities", () => {
     );
   });
 
-  it("isMultiLineAndEmptyText true only when >1 lines and all blank", () => {
-    fc.assert(
+  it("isMultiLineAndEmptyText true only when >1 lines and all blank", async () => {
+    await fc.assert(
       fc.property(
         fc.array(fc.string(), { minLength: 2, maxLength: 6 }),
         (arr) => {
@@ -27,7 +27,7 @@ describe("text-cursor utilities", () => {
         },
       ),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.array(fc.string(), { minLength: 2, maxLength: 6 }),
         (arr) => {
@@ -40,8 +40,8 @@ describe("text-cursor utilities", () => {
     );
   });
 
-  it("isMultiLineAndEmptyText is false for any single-line text", () => {
-    fc.assert(
+  it("isMultiLineAndEmptyText is false for any single-line text", async () => {
+    await fc.assert(
       fc.property(
         fc.string().filter((s) => !s.includes("\n")),
         (s) => {
@@ -51,8 +51,8 @@ describe("text-cursor utilities", () => {
     );
   });
 
-  it("currentLineNumberForCursor matches manual counting of newlines before cursor", () => {
-    fc.assert(
+  it("currentLineNumberForCursor matches manual counting of newlines before cursor", async () => {
+    await fc.assert(
       fc.property(
         fc.string(),
         fc.integer({ min: -50, max: 250 }),
@@ -75,8 +75,8 @@ describe("text-cursor utilities", () => {
     expect(currentLineNumberForCursor("abc", 2)).toBe(0);
   });
 
-  it("positionAtEndOfLine returns a cursor index within bounds and non-decreasing by line", () => {
-    fc.assert(
+  it("positionAtEndOfLine returns a cursor index within bounds and non-decreasing by line", async () => {
+    await fc.assert(
       fc.property(fc.array(fc.string(), { maxLength: 8 }), (parts) => {
         const text = parts.join("\n");
         let prev = 0;
@@ -90,8 +90,8 @@ describe("text-cursor utilities", () => {
     );
   });
 
-  it("positionAtEndOfLine clamps line index and handles empty text", () => {
-    fc.assert(
+  it("positionAtEndOfLine clamps line index and handles empty text", async () => {
+    await fc.assert(
       fc.property(fc.string(), fc.integer({ min: -10, max: 100 }), (s, i) => {
         const p = positionAtEndOfLine(s, i);
         expect(p).toBeGreaterThanOrEqual(0);

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { buttonVariants } from "./button-variants.ts";
 
 const variants = [
@@ -15,8 +15,8 @@ const variants = [
 const sizes = ["default", "sm", "lg", "icon"] as const;
 
 describe("button-variants (properties)", () => {
-  it("produces non-empty class strings for allowed variant/size pairs", () => {
-    fc.assert(
+  it("produces non-empty class strings for allowed variant/size pairs", async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom(...variants),
         fc.constantFrom(...sizes),

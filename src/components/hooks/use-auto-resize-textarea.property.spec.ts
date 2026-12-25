@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { renderHook, act } from "@testing-library/react";
 import { useAutoResizeTextArea } from "./use-auto-resize-textarea.ts";
 
 describe("useAutoResizeTextArea (properties)", () => {
-  it("adjustHeight sets height to auto then to scrollHeight px", () => {
-    fc.assert(
+  it("adjustHeight sets height to auto then to scrollHeight px", async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 10_000 }), (scrollHeight) => {
         const el = document.createElement("textarea");
         Object.defineProperty(el, "scrollHeight", {
