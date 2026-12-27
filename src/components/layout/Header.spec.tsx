@@ -7,7 +7,7 @@ import { pressKey } from "@/test-utils/keyboard.ts";
 
 /**
  * Renders the real `Header` against the real zustand layout store and the real
- * `react-hotkeys-hook`. The only stub is `window.prompt`, a browser dialog that
+ * `@tanstack/react-hotkeys`. The only stub is `window.prompt`, a browser dialog that
  * cannot run unattended; every library the component integrates with runs for
  * real.
  */

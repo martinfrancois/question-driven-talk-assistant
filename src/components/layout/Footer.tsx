@@ -1,6 +1,7 @@
 import { useFooter, useSetFooter } from "@/stores";
 import { useCallback, useMemo } from "react";
-import { useHotkeys } from "react-hotkeys-hook";
+import { useShortcut } from "@/components/hooks/use-shortcut.ts";
+import { ariaKeyShortcuts } from "@/lib/shortcuts.ts";
 
 export function Footer() {
   const footer = useFooter();
@@ -11,9 +12,7 @@ export function Footer() {
     if (newFooter !== null) setFooter(newFooter);
   }, [footer, setFooter]);
 
-  useHotkeys("ctrl+shift+f", editFooter, { enableOnFormTags: true }, [
-    editFooter,
-  ]);
+  useShortcut("editFooter", editFooter);
 
   const createFooterAriaLabel = useMemo(() => {
     if (footer.trim().length === 0) {
@@ -31,7 +30,7 @@ export function Footer() {
         className="block min-h-11 w-full cursor-pointer p-2 text-center text-xl"
         data-testid="main-footer"
         aria-label={createFooterAriaLabel}
-        aria-keyshortcuts="Control+Shift+F"
+        aria-keyshortcuts={ariaKeyShortcuts("editFooter")}
       >
         {footer}
       </button>

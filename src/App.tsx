@@ -1,12 +1,4 @@
-import {
-  lazy,
-  Suspense,
-  useState,
-  useEffect,
-  useCallback,
-  type JSX,
-} from "react";
-import { useHotkeys } from "react-hotkeys-hook";
+import { lazy, Suspense, useCallback, type JSX } from "react";
 import PWABadge from "./PWABadge.tsx";
 import screenfull from "screenfull";
 import {
@@ -28,6 +20,7 @@ import { Help } from "./components/help/Help.tsx";
 import MainLayout from "./components/layout/MainLayout.tsx";
 import { FullScreenQrCode } from "./components/qr/FullScreenQrCode.tsx";
 import { ClearQuestionsModal } from "./components/questions/ClearQuestionsModal.tsx";
+import { useShortcut } from "./components/hooks/use-shortcut.ts";
 import { useDarkModeClassName } from "./components/hooks/dark-mode-classnames.ts";
 
 // Split out because react-joyride is only needed while the tour runs, so users
@@ -45,7 +38,8 @@ const GuidedTour = lazy(() => import("./components/onboarding/GuidedTour.tsx"));
  * - Initializes layout, modals, and onboarding flow
  *
  * Also triggers localStorage migration and manages dark mode styling.
- * Note: Ctrl+F is handled by the app and overrides the browser's default "Find".
+ * Note: the app's shortcuts replace what the browser does with the same keys,
+ * such as Ctrl+F for "Find".
  */
 const App = (): JSX.Element => {
   const toggleDarkMode = useToggleDarkMode();
@@ -59,66 +53,14 @@ const App = (): JSX.Element => {
 
   const darkModeClassName = useDarkModeClassName();
 
-  // TODO is there a way to use react-hotkeys-hook that doesn't cause it to exit fullscreen mode when pressing ctrl?
-  const [isFullscreen, setIsFullscreen] = useState(false);
-
-  const handleFullscreenToggle = useCallback(async () => {
-    if (screenfull.isEnabled) {
-      if (!isFullscreen) {
-        await screenfull.request();
-        setIsFullscreen(true);
-      } else {
-        await screenfull.exit();
-        setIsFullscreen(false);
-      }
-    }
-  }, [isFullscreen]);
-
-  // Add event listeners for `Ctrl + f` manually
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      // Match the character, not `event.code`: the browser's find shortcut
-      // follows the layout (on Dvorak, "KeyF" types "u"). The match ignores
-      // case because Caps Lock reports "F". Shift stays out because
-      // ctrl+shift+f edits the footer.
-      if (event.ctrlKey && !event.shiftKey && /^f$/i.test(event.key)) {
-        event.preventDefault(); // Prevent default browser behavior
-        void handleFullscreenToggle();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [handleFullscreenToggle]);
-
-  // Listen for external fullscreen changes (e.g., Esc key exits fullscreen)
-  useEffect(() => {
-    if (screenfull.isEnabled) {
-      const handleScreenfullChange = () => {
-        if (!screenfull.isFullscreen) {
-          setIsFullscreen(false);
-        }
-      };
-
-      screenfull.on("change", handleScreenfullChange);
-      return () => {
-        screenfull.off("change", handleScreenfullChange);
-      };
-    }
+  const toggleFullscreen = useCallback(() => {
+    if (screenfull.isEnabled) void screenfull.toggle();
   }, []);
 
-  // Handle keyboard shortcuts
-  useHotkeys("ctrl+p", () => increaseFontSize(), { enableOnFormTags: true }, [
-    increaseFontSize,
-  ]);
-  useHotkeys("ctrl+m", () => decreaseFontSize(), { enableOnFormTags: true }, [
-    decreaseFontSize,
-  ]);
-  useHotkeys("ctrl+d", () => toggleDarkMode(), { enableOnFormTags: true }, [
-    toggleDarkMode,
-  ]);
+  useShortcut("toggleFullscreen", toggleFullscreen);
+  useShortcut("increaseFontSize", increaseFontSize);
+  useShortcut("decreaseFontSize", decreaseFontSize);
+  useShortcut("toggleDarkMode", toggleDarkMode);
 
   const saveToFile = useCallback(async () => {
     const date = new Date();
@@ -133,10 +75,7 @@ const App = (): JSX.Element => {
     await saveFile(fileName, markdownContent);
   }, [questions, title, footer]);
 
-  // Add hotkey for saving to file
-  useHotkeys("ctrl+s", () => void saveToFile(), { enableOnFormTags: true }, [
-    saveToFile,
-  ]);
+  useShortcut("saveQuestions", () => void saveToFile());
 
   return (
     <div

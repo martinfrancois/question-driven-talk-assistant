@@ -1,7 +1,8 @@
 import { useCallback } from "react";
 import type { JSX, KeyboardEvent } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { useHotkeys } from "react-hotkeys-hook";
+import { useShortcut } from "@/components/hooks/use-shortcut.ts";
+import { ariaKeyShortcuts } from "@/lib/shortcuts.ts";
 import {
   useQrCodeUrl,
   useSetQrCodeUrl,
@@ -22,9 +23,7 @@ export default function QrCodeComponent(): JSX.Element {
     if (newURL !== null) setUrl(newURL);
   }, [url, setUrl]);
 
-  useHotkeys("ctrl+shift+q", handleClick, { enableOnFormTags: true }, [
-    handleClick,
-  ]);
+  useShortcut("editQrCodeUrl", handleClick);
 
   const brHandleProps = useResizeHandleProps(
     "bottom-right",
@@ -61,7 +60,10 @@ export default function QrCodeComponent(): JSX.Element {
             ? "QR Code. Click to change the URL"
             : "No QR Code set. Click to enter a URL"
         }
-        aria-keyshortcuts="Control+Shift+Q Control+Q"
+        aria-keyshortcuts={ariaKeyShortcuts(
+          "editQrCodeUrl",
+          "toggleFullscreenQrCode",
+        )}
         className="cursor-pointer"
         data-testid="qr-code"
       >

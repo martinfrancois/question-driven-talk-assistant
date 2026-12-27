@@ -8,7 +8,7 @@ import { interact } from "@/test-utils/react.ts";
 
 /**
  * Exercises the real confirmation flow end to end: the real
- * `react-hotkeys-hook` binding, the real `Modal` built on Radix's dialog
+ * `@tanstack/react-hotkeys` binding, the real `Modal` built on Radix's dialog
  * primitive, the real `react-focus-lock` wrapper, and the real zustand
  * questions store. Radix renders the dialog into a portal on `document.body`,
  * so the assertions query the document rather than the render container.

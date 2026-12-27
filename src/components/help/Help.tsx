@@ -1,7 +1,7 @@
 import HelpIcon from "./HelpIcon.tsx";
 import { HelpModal } from "./HelpModal.tsx";
 import { type JSX, useCallback, useState } from "react";
-import { useHotkeys } from "react-hotkeys-hook";
+import { useShortcut } from "@/components/hooks/use-shortcut.ts";
 
 /**
  * Displays a help icon and opens a modal when triggered.
@@ -11,7 +11,7 @@ import { useHotkeys } from "react-hotkeys-hook";
  * - Opens the help modal when the icon is clicked or when `Ctrl+H` is pressed.
  *
  * Uses:
- * - `useHotkeys` to bind `Ctrl+H` as a shortcut to open the modal.
+ * - `useShortcut` to open the modal with the keyboard.
  * - Local state to control the visibility of the modal.
  */
 export const Help = (): JSX.Element => {
@@ -21,9 +21,7 @@ export const Help = (): JSX.Element => {
   const closeHelpModal = useCallback(() => setShowHelpModal(false), []);
 
   // Add hotkey to show help
-  useHotkeys("ctrl+h", openHelpModal, { enableOnFormTags: true }, [
-    openHelpModal,
-  ]);
+  useShortcut("openHelp", openHelpModal);
 
   return (
     <>
