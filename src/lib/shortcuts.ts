@@ -10,18 +10,39 @@ import {
  * Every keyboard shortcut that works anywhere in the app or on a question.
  * Components bind, describe and list shortcuts from here. The README lists
  * them too, so update it along with this file.
+ *
+ * Some shortcuts differ outside macOS, because browsers there keep the
+ * original ones for themselves and the page never sees the key press:
+ * - Ctrl+Shift+T reopens a closed tab in Chrome and Edge.
+ * - Ctrl+Q quits Firefox on Linux.
+ * - Ctrl+Shift+Q quits Firefox on Windows.
+ *
+ * The original shortcut stays as an alternate, because it still works where
+ * the browser passes it on, such as in the installed app.
  */
 export const shortcuts = {
   increaseFontSize: "Control+P",
   decreaseFontSize: "Control+M",
   toggleDarkMode: "Control+D",
-  toggleFullscreenQrCode: "Control+Q",
+  toggleFullscreenQrCode: {
+    default: "Control+B",
+    mac: "Control+Q",
+    alternates: [{ default: "Control+Q", mac: null }],
+  },
   toggleFullscreen: "Control+F",
   saveQuestions: "Control+S",
   openHelp: "Control+H",
-  editTitle: "Control+Shift+T",
+  editTitle: {
+    default: "Control+Shift+H",
+    mac: "Control+Shift+T",
+    alternates: [{ default: "Control+Shift+T", mac: null }],
+  },
   editFooter: "Control+Shift+F",
-  editQrCodeUrl: "Control+Shift+Q",
+  editQrCodeUrl: {
+    default: "Control+Shift+B",
+    mac: "Control+Shift+Q",
+    alternates: [{ default: "Control+Shift+Q", mac: null }],
+  },
   editFirstQuestion: "Control+Shift+E",
   clearQuestions: "Control+Shift+Backspace",
   clickCheckbox: "Control+Enter",
