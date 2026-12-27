@@ -131,19 +131,21 @@ bun dev
 
 ### Available Scripts
 
-| Script                     | Command                |
-| -------------------------- | ---------------------- |
-| Install dependencies       | `bun install`          |
-| Run during development     | `bun dev`              |
-| Build                      | `bun run build`        |
-| Run build locally          | `bun preview`          |
-| Lint                       | `bun lint`             |
-| Check formatting           | `bun run format:check` |
-| Unit tests                 | `bun test:unit`        |
-| Property-based tests       | `bun test:property`    |
-| Update unit test snapshots | `bun test:unit:update` |
-| End-to-end tests           | `bun test:e2e`         |
-| Check                      | `bun run check`        |
+| Script                      | Command                |
+| --------------------------- | ---------------------- |
+| Install dependencies        | `bun install`          |
+| Run during development      | `bun dev`              |
+| Build                       | `bun run build`        |
+| Run build locally           | `bun preview`          |
+| Lint                        | `bun lint`             |
+| Check formatting            | `bun run format:check` |
+| Unit tests                  | `bun test:unit`        |
+| Property-based tests        | `bun test:property`    |
+| Update unit test snapshots  | `bun test:unit:update` |
+| End-to-end tests            | `bun test:e2e`         |
+| End-to-end tests in UI mode | `bun test:e2e:ui`      |
+| Show the end-to-end report  | `bun test:e2e:report`  |
+| Check                       | `bun run check`        |
 
 **Note**: Offline support is off during development.
 
