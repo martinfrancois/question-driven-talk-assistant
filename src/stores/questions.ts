@@ -134,12 +134,14 @@ const useQuestionsStore = create<QuestionsState>()(
             const temp = state.questions[index];
             state.questions[index] = state.questions[index - 1];
             state.questions[index - 1] = temp;
+            state.deletionHistory.redoable = [];
           }),
         moveQuestionDown: (index) =>
           set((state) => {
             const temp = state.questions[index];
             state.questions[index] = state.questions[index + 1];
             state.questions[index + 1] = temp;
+            state.deletionHistory.redoable = [];
           }),
         updateQuestionText: (id, text) =>
           set((state) => {
@@ -181,6 +183,7 @@ const useQuestionsStore = create<QuestionsState>()(
                 question.answered = true;
                 question.highlighted = false;
               }
+              state.deletionHistory.redoable = [];
             }
           }),
         clearQuestions: () =>

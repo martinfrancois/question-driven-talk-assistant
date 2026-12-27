@@ -124,6 +124,9 @@ describe("questions store (properties)", () => {
       updateText: useUpdateQuestionText(),
       add: useAddQuestion(),
       remove: useRemoveQuestion(),
+      moveUp: useMoveQuestionUp(),
+      moveDown: useMoveQuestionDown(),
+      click: useClickCheckbox(),
       clear: useClearQuestions(),
       undo: useUndoDeletion(),
       redo: useRedoDeletion(),
@@ -197,6 +200,18 @@ describe("questions store (properties)", () => {
     [
       "another deletion",
       (result: ReturnType<typeof renderHistory>) => result.current.remove(0),
+    ],
+    [
+      "moving a question up",
+      (result: ReturnType<typeof renderHistory>) => result.current.moveUp(1),
+    ],
+    [
+      "moving a question down",
+      (result: ReturnType<typeof renderHistory>) => result.current.moveDown(1),
+    ],
+    [
+      "highlighting a question",
+      (result: ReturnType<typeof renderHistory>) => result.current.click("b"),
     ],
   ])("can't redo a deletion any more after %s", (_, change) => {
     const result = renderHistory();
