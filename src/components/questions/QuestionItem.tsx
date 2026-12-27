@@ -4,11 +4,11 @@ import React, {
   useCallback,
   useEffect,
   useMemo,
-  useState,
 } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
+  announce,
   Question,
   useAddQuestion,
   useClickCheckbox,
@@ -21,7 +21,10 @@ import {
   useUpdateQuestionText,
 } from "@/stores";
 import { Checkbox } from "@/components/ui/checkbox.tsx";
-import { getCheckboxState } from "@/lib/get-checkbox-state.ts";
+import {
+  describeCheckboxClick,
+  getCheckboxState,
+} from "@/lib/get-checkbox-state.ts";
 import { handleKeyPress as handleKeyPressExternal } from "./handle-key-press.ts";
 import { useShortcut } from "@/components/hooks/use-shortcut.ts";
 import { ariaKeyShortcuts } from "@/lib/shortcuts.ts";
@@ -84,33 +87,28 @@ const QuestionItem: FC<QuestionItemProps> = ({
     adjustHeight();
   }, [question.text, fontSize, adjustHeight]);
 
-  const [liveMessage, setLiveMessage] = useState("");
-
-  /**
-   * Announces messages to assistive technologies via ARIA live regions.
-   * @param {string} message - The message to announce.
-   */
-  const announceLiveRegion = (message: string) => {
-    setLiveMessage(message);
-    // Clear the message after it's announced
-    setTimeout(() => setLiveMessage(""), 100);
-  };
-
   const moveUp = () => {
     if (index === 0) return;
     moveQuestionUp(index);
-    announceLiveRegion(`Moved question "${question.text}" up.`);
+    announce(`Moved question "${question.text}" up.`);
   };
 
   const moveDown = () => {
     if (index === questions.length - 1) return;
     moveQuestionDown(index);
-    announceLiveRegion(`Moved question "${question.text}" down.`);
+    announce(`Moved question "${question.text}" down.`);
   };
 
   useShortcut("moveQuestionUp", moveUp, textareaRef);
   useShortcut("moveQuestionDown", moveDown, textareaRef);
-  useShortcut("clickCheckbox", () => clickCheckbox(question.id), textareaRef);
+  useShortcut(
+    "clickCheckbox",
+    () => {
+      clickCheckbox(question.id);
+      announce(describeCheckboxClick(question));
+    },
+    textareaRef,
+  );
 
   /**
    * Handles keypress events within the textarea to manage custom behaviors.
@@ -127,7 +125,7 @@ const QuestionItem: FC<QuestionItemProps> = ({
       addQuestion,
       questionRefs,
       adjustHeight,
-      announceLiveRegion,
+      announceLiveRegion: announce,
     });
 
   const checkboxState = useMemo(() => getCheckboxState(question), [question]);
@@ -192,10 +190,6 @@ const QuestionItem: FC<QuestionItemProps> = ({
         data-gramm_editor="false"
         data-enable-grammarly="false"
       />
-      {/* ARIA Live Region for Announcements */}
-      <div aria-live="polite" className="sr-only">
-        {liveMessage}
-      </div>
     </div>
   );
 };

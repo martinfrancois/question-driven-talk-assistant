@@ -65,15 +65,19 @@ afterEach(() => {
 });
 
 describe("handleKeyPress (properties)", () => {
-  it("Tab and Shift+Tab never let focus leave the question list", async () => {
+  it("Tab and Shift+Tab stay in the list unless there is no question to go to", async () => {
     await fc.assert(
       fc.property(questionList, fc.boolean(), (list, shiftKey) => {
+        const { texts, index } = list;
+        const leavesList = shiftKey
+          ? index === 0
+          : index === texts.length - 1 && isBlank(texts[index]);
         pressIn(
           list,
           "Tab",
           { shiftKey },
           ({ preventDefault, questionRefs }) => {
-            expect(preventDefault).toHaveBeenCalled();
+            expect(preventDefault).toHaveBeenCalledTimes(leavesList ? 0 : 1);
             const questionTextareas = [...questionRefs.current.values()].map(
               (ref) => ref.current,
             );

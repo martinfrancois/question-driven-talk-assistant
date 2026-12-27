@@ -301,23 +301,23 @@ describe("handleKeyPress", () => {
       expect(document.activeElement).toBe(added);
     });
 
-    it("in a blank last question keeps focus in it", () => {
+    it("in a blank last question lets the browser leave the list", () => {
       const { press, store, textareas } = render(["a", " "]);
 
       const preventDefault = press(1, "Tab");
       vi.runAllTimers();
 
-      expect(preventDefault).toHaveBeenCalled();
+      expect(preventDefault).not.toHaveBeenCalled();
       expect(store.addQuestion).not.toHaveBeenCalled();
       expect(document.activeElement).toBe(textareas[1]);
     });
 
-    it("with Shift in the first question keeps focus in it", () => {
+    it("with Shift in the first question lets the browser leave the list", () => {
       const { press, textareas } = render(["a", "b"]);
 
       const preventDefault = press(0, "Tab", { shiftKey: true });
 
-      expect(preventDefault).toHaveBeenCalled();
+      expect(preventDefault).not.toHaveBeenCalled();
       expect(document.activeElement).toBe(textareas[0]);
     });
   });

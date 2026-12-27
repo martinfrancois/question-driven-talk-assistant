@@ -3,7 +3,7 @@ import { SelectableTextFocusLock } from "../ui/SelectableTextFocusLock.tsx";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useState } from "react";
 import { useShortcut } from "@/components/hooks/use-shortcut.ts";
-import { ariaKeyShortcuts } from "@/lib/shortcuts.ts";
+import { ariaKeyShortcuts, shortcutKeys } from "@/lib/shortcuts.ts";
 import { QRCodeSVG } from "qrcode.react";
 
 export function FullScreenQrCode() {
@@ -29,6 +29,10 @@ function QrCodeDialog({ qrCodeUrl }: { qrCodeUrl: string }) {
           aria-label="Full Screen QR Code"
           aria-keyshortcuts={`${ariaKeyShortcuts("toggleFullscreenQrCode")} Escape`}
         >
+          <Dialog.Description className="sr-only">
+            Press Escape or {shortcutKeys("toggleFullscreenQrCode").join(" + ")}{" "}
+            to close.
+          </Dialog.Description>
           {/* Share Help's focus lock and give Radix a single Tab stop. */}
           <SelectableTextFocusLock
             autoFocus={false}

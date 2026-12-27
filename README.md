@@ -59,7 +59,7 @@ Supported Browsers: Chrome, Firefox
 ### Accessibility
 
 - After the guided tour, press `Tab` to reveal **Skip to content**, then `Enter` to focus the first question.
-- Each question field exposes its label and keyboard shortcuts to assistive technology through ARIA. When you move a question with `Ctrl + Shift + Up` or `Ctrl + Shift + Down`, a live region reports which question moved and in which direction.
+- Each question field exposes its label and keyboard shortcuts to assistive technology through ARIA. Screen readers announce when you move, add or delete a question, change its checkbox with `Ctrl + Enter`, or change the QR code.
 - Use `Ctrl + P` to enlarge the question text, `Ctrl + M` to shrink it and `Ctrl + D` to switch between light and dark themes.
 
 See the [keyboard shortcuts](#keyboard-shortcuts-reference) and [known accessibility gaps](https://github.com/martinfrancois/question-driven-talk-assistant/issues/47).
@@ -79,6 +79,7 @@ The other shortcuts are the same everywhere:
 - **Navigation**:
   - `Tab`: Move to the next question.
   - `Shift + Tab`: Move to the previous question.
+  - From an empty last question, `Tab` leaves the list. From the first question, `Shift + Tab` does.
   - `Arrow Up`: Move cursor up within a question (if the question has multiple lines of text) or to the previous question.
   - `Arrow Down`: Move cursor down within a question (if the question has multiple lines of text) or to the next question.
 - **Question Management**:
