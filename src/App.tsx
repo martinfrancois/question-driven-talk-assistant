@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, type JSX } from "react";
+import { useCallback, type JSX } from "react";
 import PWABadge from "./PWABadge.tsx";
 import screenfull from "screenfull";
 import {
@@ -16,6 +16,7 @@ import {
   useToggleDarkMode,
   useTourCompleted,
 } from "./stores";
+import { GuidedTour } from "./components/deferred.tsx";
 import { Help } from "./components/help/Help.tsx";
 import MainLayout from "./components/layout/MainLayout.tsx";
 import { FullScreenQrCode } from "./components/qr/FullScreenQrCode.tsx";
@@ -23,10 +24,6 @@ import { ClearQuestionsModal } from "./components/questions/ClearQuestionsModal.
 import { LiveRegion } from "./components/ui/LiveRegion.tsx";
 import { useShortcut } from "./components/hooks/use-shortcut.ts";
 import { useDarkModeClassName } from "./components/hooks/dark-mode-classnames.ts";
-
-// Split out because react-joyride is only needed while the tour runs, so users
-// who completed it never load or execute it.
-const GuidedTour = lazy(() => import("./components/onboarding/GuidedTour.tsx"));
 
 /**
  * Root component of the application.
@@ -89,11 +86,7 @@ const App = (): JSX.Element => {
       <Help />
       <PWABadge />
       <LiveRegion />
-      {!isTourCompleted && (
-        <Suspense fallback={null}>
-          <GuidedTour />
-        </Suspense>
-      )}
+      {!isTourCompleted && <GuidedTour />}
     </div>
   );
 };

@@ -1,4 +1,6 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { HelpModal } from "@/components/deferred.tsx";
+import { loadDialog } from "@/test-utils/load-dialog.tsx";
 import { render } from "vitest-browser-react";
 import { renderHook, act } from "@testing-library/react";
 import { Help } from "./Help.tsx";
@@ -13,6 +15,8 @@ import { interact } from "@/test-utils/react.ts";
  * vite-plugin-pwa, and the real zustand onboarding store. Nothing is mocked.
  */
 describe("Help", () => {
+  beforeAll(() => loadDialog(<HelpModal isOpen onClose={vi.fn()} />));
+
   beforeEach(() => {
     localStorage.removeItem(StorageName.ONBOARDING);
   });

@@ -3,7 +3,7 @@ import type { JSX, KeyboardEvent } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { useShortcut } from "@/components/hooks/use-shortcut.ts";
 import { ariaKeyShortcuts } from "@/lib/shortcuts.ts";
-import { TextEditDialog } from "@/components/ui/TextEditDialog.tsx";
+import { TextEditDialog } from "@/components/deferred.tsx";
 import {
   announce,
   useQrCodeUrl,

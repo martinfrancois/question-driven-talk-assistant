@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { loadTextEditDialog } from "@/test-utils/load-dialog.tsx";
 import { render } from "vitest-browser-react";
 import { act } from "@testing-library/react";
 import { Header } from "./Header.tsx";
@@ -16,6 +17,8 @@ import { pressKey } from "@/test-utils/keyboard.ts";
  * `@tanstack/react-hotkeys` and the real Radix dialog.
  */
 describe("Header", () => {
+  beforeAll(() => loadTextEditDialog());
+
   beforeEach(() => {
     localStorage.removeItem(StorageName.LAYOUT);
   });

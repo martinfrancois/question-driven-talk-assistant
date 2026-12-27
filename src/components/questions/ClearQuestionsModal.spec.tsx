@@ -1,4 +1,6 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { Modal } from "@/components/deferred.tsx";
+import { loadDialog } from "@/test-utils/load-dialog.tsx";
 import { render } from "vitest-browser-react";
 import { renderHook, act } from "@testing-library/react";
 import { ClearQuestionsModal } from "./ClearQuestionsModal.tsx";
@@ -14,6 +16,19 @@ import { interact } from "@/test-utils/react.ts";
  * so the assertions query the document rather than the render container.
  */
 describe("ClearQuestionsModal", () => {
+  beforeAll(() =>
+    loadDialog(
+      <Modal
+        title=""
+        message=""
+        confirmText=""
+        isOpen
+        onConfirm={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    ),
+  );
+
   beforeEach(() => {
     localStorage.removeItem(StorageName.QUESTIONS);
   });

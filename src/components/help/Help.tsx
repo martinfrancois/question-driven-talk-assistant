@@ -1,5 +1,5 @@
 import HelpIcon from "./HelpIcon.tsx";
-import { HelpModal } from "./HelpModal.tsx";
+import { HelpModal } from "@/components/deferred.tsx";
 import { type JSX, useCallback, useState } from "react";
 import { useShortcut } from "@/components/hooks/use-shortcut.ts";
 

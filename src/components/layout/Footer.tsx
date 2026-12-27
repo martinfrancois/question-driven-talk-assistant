@@ -2,7 +2,7 @@ import { useFooter, useSetFooter } from "@/stores";
 import { useCallback, useMemo, useState } from "react";
 import { useShortcut } from "@/components/hooks/use-shortcut.ts";
 import { ariaKeyShortcuts } from "@/lib/shortcuts.ts";
-import { TextEditDialog } from "@/components/ui/TextEditDialog.tsx";
+import { TextEditDialog } from "@/components/deferred.tsx";
 
 export function Footer() {
   const footer = useFooter();

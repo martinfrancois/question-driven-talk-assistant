@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { loadTextEditDialog } from "@/test-utils/load-dialog.tsx";
 import { render } from "vitest-browser-react";
 import { renderHook, act } from "@testing-library/react";
 import QrCodeComponent from "./QrCodeComponent.tsx";
@@ -23,6 +24,8 @@ const MAX_SIZE = 256;
  * qrcode.react (or in the size plumbing) fails the test.
  */
 describe("QrCodeComponent", () => {
+  beforeAll(() => loadTextEditDialog());
+
   beforeEach(() => {
     localStorage.removeItem(StorageName.QR_CODE);
   });

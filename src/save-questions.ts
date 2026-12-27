@@ -1,5 +1,26 @@
-import { format } from "date-fns";
 import { Question } from "./stores";
+
+const pad = (value: number, length: number) =>
+  String(value).padStart(length, "0");
+
+/** Formats the date like `2023-05-15`, in local time. */
+const formatIsoDate = (date: Date): string =>
+  `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1, 2)}-${pad(date.getDate(), 2)}`;
+
+const ordinalRules = new Intl.PluralRules("en", { type: "ordinal" });
+const ordinalSuffixes: Partial<Record<Intl.LDMLPluralRule, string>> = {
+  one: "st",
+  two: "nd",
+  few: "rd",
+};
+
+/** Formats the date like `15th of May 2023`, in local time. */
+const formatLongDate = (date: Date): string => {
+  const day = date.getDate();
+  const suffix = ordinalSuffixes[ordinalRules.select(day)] ?? "th";
+  const month = date.toLocaleDateString("en", { month: "long" });
+  return `${day}${suffix} of ${month} ${pad(date.getFullYear(), 4)}`;
+};
 
 /**
  * Generates a standardized file name based on the given title and date.
@@ -23,7 +44,7 @@ import { Question } from "./stores";
  * ```
  */
 export const generateFileName = (title: string, date: Date): string => {
-  const fileDate = format(date, "yyyy-MM-dd");
+  const fileDate = formatIsoDate(date);
   let formattedTitle = "";
   const lowerTitle = title.toLowerCase();
 
@@ -63,7 +84,7 @@ export const generateFileName = (title: string, date: Date): string => {
  *
  * @param title - The title of the Markdown document.
  * @param footer - The footer text to include at the end of the document.
- * @param date - The date to include in the document, formatted as `do of MMMM yyyy`.
+ * @param date - The date to include in the document, written like `15th of May 2023`.
  * @param questions - An array of `Question` objects to include in the Markdown.
  * @returns A string containing the generated Markdown content.
  *
@@ -86,7 +107,7 @@ export const generateMarkdownContent = (
   date: Date,
   questions: Question[],
 ): string => {
-  const formattedDate = format(date, "do 'of' MMMM yyyy");
+  const formattedDate = formatLongDate(date);
   let markdownContent = `# ${title}\n\n${footer}\n\n${formattedDate}\n\n`;
 
   questions.forEach((question) => {
