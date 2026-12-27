@@ -164,7 +164,7 @@ bun dev
 - **State management**:
   - `zustand`
 - **Keyboard Shortcuts**:
-  - `react-hotkeys-hook`
+  - `@tanstack/react-hotkeys`
 - **Code style**:
   - `eslint`
   - `prettier`

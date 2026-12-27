@@ -12,7 +12,7 @@ import {
   useSetQuestions,
   useSetTitle,
 } from "./stores";
-import { pressKey } from "./test-utils/keyboard.ts";
+import { keyDown, keyUp, pressKey } from "./test-utils/keyboard.ts";
 import { interact } from "./test-utils/react.ts";
 
 interface RecordedWrite {
@@ -22,7 +22,7 @@ interface RecordedWrite {
 
 /**
  * Integration coverage for the application shell. The whole real component tree
- * is mounted: the real zustand stores, the real `react-hotkeys-hook` bindings,
+ * is mounted: the real zustand stores, the real `@tanstack/react-hotkeys` bindings,
  * the real Radix dialogs, the real `qrcode.react` and dnd-kit powered content,
  * the real `virtual:pwa-register/react` hook and the real `react-joyride` tour.
  *
@@ -68,9 +68,18 @@ describe("App", () => {
 
   afterEach(() => {
     delete testWindow.showSaveFilePicker;
+    // Uncovers the browser's own property again.
+    Reflect.deleteProperty(document, "fullscreenElement");
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
+
+  /** Makes the browser report `element` as fullscreen, or none with `null`. */
+  const showInFullscreen = (element: Element | null) =>
+    Object.defineProperty(document, "fullscreenElement", {
+      configurable: true,
+      value: element,
+    });
 
   const shell = (container: HTMLElement): HTMLElement => {
     const el = container.firstElementChild as HTMLElement | null;
@@ -230,6 +239,7 @@ describe("App", () => {
     });
     expect(exit).not.toHaveBeenCalled();
 
+    showInFullscreen(document.documentElement);
     await interact(() => {
       pressKey({ key: "f", code: "KeyF", ctrl: true });
     });
@@ -241,6 +251,45 @@ describe("App", () => {
 
     expect(request).toHaveBeenCalledTimes(1);
     expect(exit).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["p", "KeyP"], // print
+    ["m", "KeyM"], // mute the tab
+    ["d", "KeyD"], // add a bookmark
+    ["s", "KeyS"], // save the page
+    ["h", "KeyH"], // show the history
+  ])("suppresses the browser's own ctrl+%s", async (key, code) => {
+    await renderApp();
+
+    let event: KeyboardEvent | undefined;
+    await interact(() => {
+      event = keyDown({ key, code, ctrl: true });
+      keyUp({ key, code, ctrl: true });
+    });
+
+    expect(event?.defaultPrevented).toBe(true);
+  });
+
+  it("stays in fullscreen when ctrl is pressed after the release of f got lost", async () => {
+    const request = vi
+      .spyOn(screenfull, "request")
+      .mockResolvedValue(undefined);
+    const exit = vi.spyOn(screenfull, "exit").mockResolvedValue(undefined);
+    await renderApp();
+
+    // Browsers can drop the keyup events while the window goes fullscreen.
+    await interact(() => {
+      keyDown({ key: "Control", code: "ControlLeft", ctrl: true });
+      keyDown({ key: "f", code: "KeyF", ctrl: true });
+    });
+    showInFullscreen(document.documentElement);
+    await interact(() => {
+      keyDown({ key: "Control", code: "ControlLeft", ctrl: true });
+    });
+
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(exit).not.toHaveBeenCalled();
   });
 
   it("suppresses the browser's own find-in-page binding for ctrl+f", async () => {
@@ -255,7 +304,7 @@ describe("App", () => {
       cancelable: true,
     });
     await interact(() => {
-      window.dispatchEvent(event);
+      document.dispatchEvent(event);
     });
 
     expect(event.defaultPrevented).toBe(true);
@@ -276,7 +325,7 @@ describe("App", () => {
       cancelable: true,
     });
     await interact(() => {
-      window.dispatchEvent(event);
+      document.dispatchEvent(event);
     });
 
     await vi.waitFor(() => {
@@ -317,7 +366,7 @@ describe("App", () => {
       cancelable: true,
     });
     await interact(() => {
-      window.dispatchEvent(event);
+      document.dispatchEvent(event);
     });
 
     expect(event.defaultPrevented).toBe(false);
@@ -379,7 +428,7 @@ describe("App", () => {
 
     await rendered.unmount();
     await interact(() => {
-      pressKey({ key: "f", code: "KeyF", ctrl: true, target: window });
+      pressKey({ key: "f", code: "KeyF", ctrl: true });
     });
 
     expect(request).not.toHaveBeenCalled();

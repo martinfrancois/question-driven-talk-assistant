@@ -7,7 +7,7 @@ import { pressKey } from "@/test-utils/keyboard.ts";
 import { interact } from "@/test-utils/react.ts";
 
 /**
- * Drives the real help surface: the real `react-hotkeys-hook` binding, the real
+ * Drives the real help surface: the real `@tanstack/react-hotkeys` binding, the real
  * Radix dialog primitive (which portals into `document.body`), the real
  * `react-focus-lock` wrapper, the real `virtual:pwa-register/react` hook from
  * vite-plugin-pwa, and the real zustand onboarding store. Nothing is mocked.
@@ -134,6 +134,19 @@ describe("Help", () => {
     expect(keys).toContain("Ctrl");
     expect(keys).toContain("Shift");
     expect(keys).toContain("Backspace");
+  });
+
+  it("limits each section title to its own rows", async () => {
+    const { container } = await render(<Help />);
+
+    await openViaIcon(container);
+
+    const bodies = Array.from(modal()?.querySelectorAll("tbody") ?? []);
+    expect(bodies).toHaveLength(5);
+    for (const body of bodies) {
+      const headers = Array.from(body.querySelectorAll("th"));
+      expect(headers.map((th) => th.scope)).toEqual(["rowgroup"]);
+    }
   });
 
   it("links to the author and the source repository, safely", async () => {

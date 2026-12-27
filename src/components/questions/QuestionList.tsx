@@ -16,6 +16,7 @@ import {
 import QuestionItem from "./QuestionItem.tsx";
 import { Question, useQuestions, useSetQuestions } from "@/stores";
 import { reorderQuestionsByIds } from "@/lib/questions-utils.ts";
+import { useShortcut } from "@/components/hooks/use-shortcut.ts";
 
 type TextareaRef = React.RefObject<HTMLTextAreaElement | null>;
 type QuestionRefs = React.RefObject<Map<string, TextareaRef>>;
@@ -86,6 +87,14 @@ const QuestionList: FC = () => {
     },
     [],
   );
+
+  useShortcut("editFirstQuestion", () => {
+    const textarea = questionRefs.current.get(questions[0].id)?.current;
+    if (!textarea) return;
+    textarea.focus();
+    // Continue typing at the end of the text
+    textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+  });
 
   return (
     <DndContext

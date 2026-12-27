@@ -1,7 +1,8 @@
 import { useSetTitle, useTitle } from "@/stores";
 import { useCallback, useMemo } from "react";
 import TimeDisplay from "./TimeDisplay.tsx";
-import { useHotkeys } from "react-hotkeys-hook";
+import { useShortcut } from "@/components/hooks/use-shortcut.ts";
+import { ariaKeyShortcuts } from "@/lib/shortcuts.ts";
 
 export function Header() {
   const title = useTitle();
@@ -12,9 +13,7 @@ export function Header() {
     if (newTitle !== null) setTitle(newTitle);
   }, [setTitle, title]);
 
-  useHotkeys("ctrl+shift+t", editTitle, { enableOnFormTags: true }, [
-    editTitle,
-  ]);
+  useShortcut("editTitle", editTitle);
 
   const createTitleAriaLabel = useMemo(() => {
     if (title.trim().length === 0) {
@@ -34,7 +33,7 @@ export function Header() {
             className="block min-h-8 w-full cursor-pointer p-0 text-left text-3xl font-semibold"
             data-testid="main-header"
             aria-label={createTitleAriaLabel}
-            aria-keyshortcuts="Control+Shift+T"
+            aria-keyshortcuts={ariaKeyShortcuts("editTitle")}
           >
             {title}
           </button>

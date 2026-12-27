@@ -1,10 +1,4 @@
-import {
-  type JSX,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useRef,
-} from "react";
+import { Fragment, type JSX, type ReactNode, useCallback } from "react";
 import {
   Dialog,
   DialogContent,
@@ -16,6 +10,7 @@ import { useRegisterSW } from "virtual:pwa-register/react";
 import { SelectableTextFocusLock } from "../ui/SelectableTextFocusLock.tsx";
 import { About } from "./About";
 import { useRestartTour } from "@/stores";
+import { shortcutKeys, type ShortcutName } from "@/lib/shortcuts.ts";
 import { useDarkModeClassName } from "../hooks/dark-mode-classnames.ts";
 
 function Kbd(props: { children: ReactNode }): JSX.Element {
@@ -43,8 +38,6 @@ export const HelpModal = ({ isOpen, onClose }: HelpModalProps): JSX.Element => {
 
   const darkModeClassName = useDarkModeClassName();
 
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
-
   const {
     needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,
@@ -53,12 +46,6 @@ export const HelpModal = ({ isOpen, onClose }: HelpModalProps): JSX.Element => {
       setNeedRefresh(true);
     },
   });
-
-  useEffect(() => {
-    if (isOpen && closeButtonRef.current) {
-      closeButtonRef.current.focus();
-    }
-  }, [isOpen]);
 
   const handleUpdate = useCallback(() => {
     void updateServiceWorker(true);
@@ -118,13 +105,11 @@ export const HelpModal = ({ isOpen, onClose }: HelpModalProps): JSX.Element => {
                         </th>
                       </tr>
                     </thead>
-                    <tbody>
-                      <Features />
-                      <ManagingQuestions />
-                      <ReorderingQuestions />
-                      <Navigation />
-                      <HighlightingAndAnswering />
-                    </tbody>
+                    <Features />
+                    <ManagingQuestions />
+                    <ReorderingQuestions />
+                    <Navigation />
+                    <HighlightingAndAnswering />
                   </table>
                 </div>
               </div>
@@ -154,221 +139,145 @@ export const HelpModal = ({ isOpen, onClose }: HelpModalProps): JSX.Element => {
   );
 };
 
-function TableHeader(props: { children: ReactNode }): JSX.Element {
+/** A group of rows. The scope keeps its title from labelling later groups. */
+function Section(props: { title: string; children: ReactNode }): JSX.Element {
   return (
-    <tr className="bg-neutral-100 dark:bg-neutral-800">
-      <th
-        colSpan={2}
-        className="text-md border-b px-2 py-2 font-semibold text-neutral-950 dark:text-neutral-50"
-      >
-        {props.children}
-      </th>
+    <tbody>
+      <tr className="bg-neutral-100 dark:bg-neutral-800">
+        <th
+          colSpan={2}
+          scope="rowgroup"
+          className="text-md border-b px-2 py-2 font-semibold text-neutral-950 dark:text-neutral-50"
+        >
+          {props.title}
+        </th>
+      </tr>
+      {props.children}
+    </tbody>
+  );
+}
+
+function Row(props: { action: ReactNode; children: ReactNode }): JSX.Element {
+  const cellClassName =
+    "border-b px-2 py-2 text-neutral-950 dark:text-neutral-50";
+  return (
+    <tr>
+      <td className={cellClassName}>{props.action}</td>
+      <td className={cellClassName}>{props.children}</td>
     </tr>
   );
 }
 
-function TableCell(props: { children: ReactNode }): JSX.Element {
-  return (
-    <td className="border-b px-2 py-2 text-neutral-950 dark:text-neutral-50">
-      {props.children}
-    </td>
-  );
+function KeysRow(props: { keys: string[]; children: ReactNode }): JSX.Element {
+  const keys = props.keys.map((key, index) => (
+    <Fragment key={key}>
+      {index > 0 && " + "}
+      <Kbd>{key}</Kbd>
+    </Fragment>
+  ));
+  return <Row action={keys}>{props.children}</Row>;
+}
+
+function ShortcutRow(props: {
+  name: ShortcutName;
+  children: ReactNode;
+}): JSX.Element {
+  return <KeysRow keys={shortcutKeys(props.name)}>{props.children}</KeysRow>;
+}
+
+function Mnemonic(props: { children: ReactNode }): JSX.Element {
+  return <span className="text-sm text-neutral-500">{props.children}</span>;
 }
 
 function Features() {
   return (
-    <>
-      <TableHeader>Features</TableHeader>
-      <tr>
-        <TableCell>
-          <Kbd>Ctrl</Kbd> + <Kbd>P</Kbd>
-        </TableCell>
-        <TableCell>
-          Increase font size{" "}
-          <span className="text-sm text-neutral-500">(P for Plus)</span>
-        </TableCell>
-      </tr>
-      <tr>
-        <TableCell>
-          <Kbd>Ctrl</Kbd> + <Kbd>M</Kbd>
-        </TableCell>
-        <TableCell>
-          Decrease font size{" "}
-          <span className="text-sm text-neutral-500">(M for Minus)</span>
-        </TableCell>
-      </tr>
-      <tr>
-        <TableCell>
-          <Kbd>Ctrl</Kbd> + <Kbd>D</Kbd>
-        </TableCell>
-        <TableCell>Toggle dark mode</TableCell>
-      </tr>
-      <tr>
-        <TableCell>
-          <Kbd>Ctrl</Kbd> + <Kbd>Q</Kbd>
-        </TableCell>
-        <TableCell>Show or hide a large QR code on the screen</TableCell>
-      </tr>
-      <tr>
-        <TableCell>
-          <Kbd>Escape</Kbd>
-        </TableCell>
-        <TableCell>Hide the large QR code</TableCell>
-      </tr>
-      <tr>
-        <TableCell>
-          <Kbd>Ctrl</Kbd> + <Kbd>F</Kbd>
-        </TableCell>
-        <TableCell>Enter or leave full-screen mode</TableCell>
-      </tr>
-      <tr>
-        <TableCell>
-          <Kbd>Ctrl</Kbd> + <Kbd>S</Kbd>
-        </TableCell>
-        <TableCell>Save questions to a Markdown file</TableCell>
-      </tr>
-      <tr>
-        <TableCell>
-          <Kbd>Ctrl</Kbd> + <Kbd>H</Kbd>
-        </TableCell>
-        <TableCell>Show help (this pop-up window)</TableCell>
-      </tr>
-      <tr>
-        <TableCell>
-          <Kbd>Ctrl</Kbd> + <Kbd>Shift</Kbd> + <Kbd>T</Kbd>
-        </TableCell>
-        <TableCell>Edit title text</TableCell>
-      </tr>
-      <tr>
-        <TableCell>
-          <Kbd>Ctrl</Kbd> + <Kbd>Shift</Kbd> + <Kbd>F</Kbd>
-        </TableCell>
-        <TableCell>Edit footer text</TableCell>
-      </tr>
-      <tr>
-        <TableCell>
-          <Kbd>Ctrl</Kbd> + <Kbd>Shift</Kbd> + <Kbd>Q</Kbd>
-        </TableCell>
-        <TableCell>Edit QR code URL</TableCell>
-      </tr>
-      <tr>
-        <TableCell>
-          <Kbd>Ctrl</Kbd> + <Kbd>Shift</Kbd> + <Kbd>E</Kbd>
-        </TableCell>
-        <TableCell>Edit the first question&#39;s text</TableCell>
-      </tr>
-    </>
+    <Section title="Features">
+      <ShortcutRow name="increaseFontSize">
+        Increase font size <Mnemonic>(P for Plus)</Mnemonic>
+      </ShortcutRow>
+      <ShortcutRow name="decreaseFontSize">
+        Decrease font size <Mnemonic>(M for Minus)</Mnemonic>
+      </ShortcutRow>
+      <ShortcutRow name="toggleDarkMode">Toggle dark mode</ShortcutRow>
+      <ShortcutRow name="toggleFullscreenQrCode">
+        Show or hide a large QR code on the screen
+      </ShortcutRow>
+      <KeysRow keys={["Escape"]}>Hide the large QR code</KeysRow>
+      <ShortcutRow name="toggleFullscreen">
+        Enter or leave full-screen mode
+      </ShortcutRow>
+      <ShortcutRow name="saveQuestions">
+        Save questions to a Markdown file
+      </ShortcutRow>
+      <ShortcutRow name="openHelp">Show help (this pop-up window)</ShortcutRow>
+      <ShortcutRow name="editTitle">Edit title text</ShortcutRow>
+      <ShortcutRow name="editFooter">Edit footer text</ShortcutRow>
+      <ShortcutRow name="editQrCodeUrl">Edit QR code URL</ShortcutRow>
+      <ShortcutRow name="editFirstQuestion">
+        Edit the first question&#39;s text
+      </ShortcutRow>
+    </Section>
   );
 }
 
 function ManagingQuestions() {
   return (
-    <>
-      <TableHeader>Managing Questions</TableHeader>
-      <tr>
-        <TableCell>
-          <Kbd>Enter</Kbd>
-        </TableCell>
-        <TableCell>Add a new question below the current one</TableCell>
-      </tr>
-      <tr>
-        <TableCell>
-          <Kbd>Shift</Kbd> + <Kbd>Enter</Kbd>
-        </TableCell>
-        <TableCell>Add a new line within a question</TableCell>
-      </tr>
-      <tr>
-        <TableCell>
-          <Kbd>Ctrl</Kbd> + <Kbd>Enter</Kbd>
-        </TableCell>
-        <TableCell>
-          Clicks the checkbox of the currently focused question text
-        </TableCell>
-      </tr>
-      <tr>
-        <TableCell>
-          <Kbd>Backspace</Kbd>
-        </TableCell>
-        <TableCell>Delete the current question (if empty)</TableCell>
-      </tr>
-      <tr>
-        <TableCell>
-          <Kbd>Ctrl</Kbd> + <Kbd>Shift</Kbd> + <Kbd>Backspace</Kbd>
-        </TableCell>
-        <TableCell>Clear all questions (with confirmation)</TableCell>
-      </tr>
-    </>
+    <Section title="Managing Questions">
+      <KeysRow keys={["Enter"]}>
+        Add a new question below the current one
+      </KeysRow>
+      <KeysRow keys={["Shift", "Enter"]}>
+        Add a new line within a question
+      </KeysRow>
+      <ShortcutRow name="clickCheckbox">
+        Clicks the checkbox of the currently focused question text
+      </ShortcutRow>
+      <KeysRow keys={["Backspace"]}>
+        Delete the current question (if empty)
+      </KeysRow>
+      <ShortcutRow name="clearQuestions">
+        Clear all questions (with confirmation)
+      </ShortcutRow>
+    </Section>
   );
 }
 
 function ReorderingQuestions() {
   return (
-    <>
-      <TableHeader>Reordering Questions</TableHeader>
-      <tr>
-        <TableCell>
-          <Kbd>Ctrl</Kbd> + <Kbd>Shift</Kbd> + <Kbd>Up</Kbd>
-        </TableCell>
-        <TableCell>Move the current question up</TableCell>
-      </tr>
-      <tr>
-        <TableCell>
-          <Kbd>Ctrl</Kbd> + <Kbd>Shift</Kbd> + <Kbd>Down</Kbd>
-        </TableCell>
-        <TableCell>Move the current question down</TableCell>
-      </tr>
-    </>
+    <Section title="Reordering Questions">
+      <ShortcutRow name="moveQuestionUp">
+        Move the current question up
+      </ShortcutRow>
+      <ShortcutRow name="moveQuestionDown">
+        Move the current question down
+      </ShortcutRow>
+    </Section>
   );
 }
 
 function Navigation() {
   return (
-    <>
-      <TableHeader>Navigation</TableHeader>
-      <tr>
-        <TableCell>
-          <Kbd>Tab</Kbd>
-        </TableCell>
-        <TableCell>Move to the next question</TableCell>
-      </tr>
-      <tr>
-        <TableCell>
-          <Kbd>Shift</Kbd> + <Kbd>Tab</Kbd>
-        </TableCell>
-        <TableCell>Move to the previous question</TableCell>
-      </tr>
-      <tr>
-        <TableCell>
-          <Kbd>Arrow Up</Kbd>
-        </TableCell>
-        <TableCell>Move cursor up or to the previous question</TableCell>
-      </tr>
-      <tr>
-        <TableCell>
-          <Kbd>Arrow Down</Kbd>
-        </TableCell>
-        <TableCell>Move cursor down or to the next question</TableCell>
-      </tr>
-    </>
+    <Section title="Navigation">
+      <KeysRow keys={["Tab"]}>Move to the next question</KeysRow>
+      <KeysRow keys={["Shift", "Tab"]}>Move to the previous question</KeysRow>
+      <KeysRow keys={["Arrow Up"]}>
+        Move cursor up or to the previous question
+      </KeysRow>
+      <KeysRow keys={["Arrow Down"]}>
+        Move cursor down or to the next question
+      </KeysRow>
+    </Section>
   );
 }
 
 function HighlightingAndAnswering() {
   return (
-    <>
-      <TableHeader>Highlighting & Answering</TableHeader>
-      <tr>
-        <TableCell>Click checkbox once</TableCell>
-        <TableCell>Highlight the question you are answering</TableCell>
-      </tr>
-      <tr>
-        <TableCell>Click highlighted checkbox</TableCell>
-        <TableCell>Mark question as answered</TableCell>
-      </tr>
-      <tr>
-        <TableCell>Click answered checkbox</TableCell>
-        <TableCell>Unmark as answered</TableCell>
-      </tr>
-    </>
+    <Section title="Highlighting & Answering">
+      <Row action="Click checkbox once">
+        Highlight the question you are answering
+      </Row>
+      <Row action="Click highlighted checkbox">Mark question as answered</Row>
+      <Row action="Click answered checkbox">Unmark as answered</Row>
+    </Section>
   );
 }

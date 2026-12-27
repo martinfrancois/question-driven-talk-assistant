@@ -1,14 +1,11 @@
 /**
  * Test-only helpers for driving real keyboard events.
  *
- * `react-hotkeys-hook` listens for `keydown`/`keyup` on `document` and matches
- * on `KeyboardEvent.code` (falling back to `.key`), so these helpers dispatch
+ * `@tanstack/react-hotkeys` listens on `document` and matches
+ * `KeyboardEvent.key` (falling back to `.code`), so these helpers dispatch
  * genuine `KeyboardEvent`s carrying both. Nothing about the hotkey library is
- * stubbed: a regression in its matching, its modifier handling or its
- * "fire once per physical press" guard shows up as a failing test.
- *
- * The trailing `keyup` matters — the library latches a hotkey after `keydown`
- * and only re-arms it on `keyup`.
+ * stubbed: a regression in its matching or its modifier handling shows up as a
+ * failing test.
  */
 export interface KeyPress {
   /** `KeyboardEvent.key`, e.g. `"t"`, `"Enter"`, `"ArrowUp"`. */
@@ -19,7 +16,7 @@ export interface KeyPress {
   shift?: boolean;
   alt?: boolean;
   meta?: boolean;
-  /** Defaults to `document`, which is where `useHotkeys` binds. */
+  /** Defaults to `document`, which is where `useShortcut` binds. */
   target?: EventTarget;
 }
 

@@ -7,7 +7,7 @@ import { interact } from "@/test-utils/react.ts";
 
 /**
  * Renders the real `Footer` against the real zustand layout store and the real
- * `react-hotkeys-hook`. Only `window.prompt` is stubbed, because a native
+ * `@tanstack/react-hotkeys`. Only `window.prompt` is stubbed, because a native
  * browser dialog cannot run unattended.
  */
 describe("Footer", () => {

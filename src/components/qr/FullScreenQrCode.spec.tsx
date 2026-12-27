@@ -7,7 +7,7 @@ import { pressKey } from "@/test-utils/keyboard.ts";
 import { interact } from "@/test-utils/react.ts";
 
 /**
- * Exercises the real component with the real `react-hotkeys-hook` binding and
+ * Exercises the real component with the real `@tanstack/react-hotkeys` binding and
  * the real `qrcode.react` renderer behind it.
  */
 describe("FullScreenQrCode", () => {

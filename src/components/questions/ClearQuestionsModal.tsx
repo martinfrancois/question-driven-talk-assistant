@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import Modal from "../ui/Modal.tsx";
 import { useClearQuestions } from "@/stores";
-import { useHotkeys } from "react-hotkeys-hook";
+import { useShortcut } from "@/components/hooks/use-shortcut.ts";
 
 export function ClearQuestionsModal() {
   const clearQuestions = useClearQuestions();
@@ -16,12 +16,7 @@ export function ClearQuestionsModal() {
     setShowClearModal(false);
   }, [clearQuestions]);
 
-  useHotkeys(
-    "ctrl+shift+backspace",
-    openClearModal,
-    { enableOnFormTags: true },
-    [openClearModal],
-  );
+  useShortcut("clearQuestions", openClearModal);
 
   return (
     <Modal

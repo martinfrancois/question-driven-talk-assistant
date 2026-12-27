@@ -1,12 +1,13 @@
 import QuestionList from "../questions/QuestionList.tsx";
 
 import QrCodeComponent from "../qr/QrCodeComponent.tsx";
+import { ariaKeyShortcuts } from "@/lib/shortcuts.ts";
 
 export function MainContent() {
   return (
     <div
       className="mt-4 flex flex-1 overflow-hidden"
-      aria-keyshortcuts="Control+F"
+      aria-keyshortcuts={ariaKeyShortcuts("toggleFullscreen")}
     >
       <main className="scrollbar-minimal max-h-full grow overflow-y-auto pr-2">
         <QuestionList />
