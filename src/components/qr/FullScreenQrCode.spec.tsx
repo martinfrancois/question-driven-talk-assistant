@@ -1,4 +1,6 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { FullScreenQrCodeDialog } from "@/components/deferred.tsx";
+import { loadDialog } from "@/test-utils/load-dialog.tsx";
 import { render } from "vitest-browser-react";
 import { renderHook, act } from "@testing-library/react";
 import { FullScreenQrCode } from "./FullScreenQrCode.tsx";
@@ -12,6 +14,12 @@ import { interact } from "@/test-utils/react.ts";
  * the real `qrcode.react` renderer behind it.
  */
 describe("FullScreenQrCode", () => {
+  beforeAll(() =>
+    loadDialog(
+      <FullScreenQrCodeDialog qrCodeUrl="x" isOpen onOpenChange={vi.fn()} />,
+    ),
+  );
+
   beforeEach(() => {
     localStorage.removeItem(StorageName.QR_CODE);
   });

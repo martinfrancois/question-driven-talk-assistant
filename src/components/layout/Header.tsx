@@ -3,7 +3,7 @@ import { useCallback, useMemo, useState } from "react";
 import TimeDisplay from "./TimeDisplay.tsx";
 import { useShortcut } from "@/components/hooks/use-shortcut.ts";
 import { ariaKeyShortcuts } from "@/lib/shortcuts.ts";
-import { TextEditDialog } from "@/components/ui/TextEditDialog.tsx";
+import { TextEditDialog } from "@/components/deferred.tsx";
 
 export function Header() {
   const title = useTitle();

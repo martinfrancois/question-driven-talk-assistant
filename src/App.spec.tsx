@@ -1,8 +1,18 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { render } from "vitest-browser-react";
 import { renderHook, act } from "@testing-library/react";
 import screenfull from "screenfull";
 import App from "./App.tsx";
+import { HelpModal } from "./components/deferred.tsx";
+import { loadDialog, loadTextEditDialog } from "./test-utils/load-dialog.tsx";
 import {
   StorageName,
   useCompleteTour,
@@ -33,6 +43,11 @@ interface RecordedWrite {
  * Both are still asserted against their real API surface.
  */
 describe("App", () => {
+  beforeAll(async () => {
+    await loadDialog(<HelpModal isOpen onClose={vi.fn()} />);
+    await loadTextEditDialog();
+  });
+
   let writes: RecordedWrite[] = [];
 
   // `@types/wicg-file-system-access` declares `showSaveFilePicker` as always

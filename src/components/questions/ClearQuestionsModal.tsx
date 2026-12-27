@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import Modal from "../ui/Modal.tsx";
+import { Modal } from "@/components/deferred.tsx";
 import { announce, useClearQuestions } from "@/stores";
 import { shortcutKeys } from "@/lib/shortcuts.ts";
 import { useShortcut } from "@/components/hooks/use-shortcut.ts";

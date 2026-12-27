@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { loadTextEditDialog } from "@/test-utils/load-dialog.tsx";
 import { render } from "vitest-browser-react";
 import { Footer } from "./Footer.tsx";
 import {
@@ -15,6 +16,8 @@ import { interact } from "@/test-utils/react.ts";
  * `@tanstack/react-hotkeys` and the real Radix dialog.
  */
 describe("Footer", () => {
+  beforeAll(() => loadTextEditDialog());
+
   beforeEach(() => {
     localStorage.removeItem(StorageName.LAYOUT);
   });
