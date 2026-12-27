@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { act } from "@testing-library/react";
 import { Header } from "./Header.tsx";
+import { ariaKeyShortcuts } from "@/lib/shortcuts.ts";
 import { StorageName } from "@/stores";
 import { pressKey } from "@/test-utils/keyboard.ts";
 
@@ -136,7 +137,7 @@ describe("Header", () => {
     const container = await renderWithTitle("Shortcut");
 
     expect(titleButton(container).getAttribute("aria-keyshortcuts")).toBe(
-      "Control+Shift+T",
+      ariaKeyShortcuts("editTitle"),
     );
   });
 

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { renderHook, act } from "@testing-library/react";
 import QrCodeComponent from "./QrCodeComponent.tsx";
+import { ariaKeyShortcuts } from "@/lib/shortcuts.ts";
 import { StorageName, useSetQrCodeSize, useSetQrCodeUrl } from "@/stores";
 import { keyDown, pressKey } from "@/test-utils/keyboard.ts";
 import { interact } from "@/test-utils/react.ts";
@@ -200,7 +201,7 @@ describe("QrCodeComponent", () => {
     const { container } = await renderWith("https://example.com/shortcuts");
 
     expect(urlButton(container).getAttribute("aria-keyshortcuts")).toBe(
-      "Control+Shift+Q Control+Q",
+      ariaKeyShortcuts("editQrCodeUrl", "toggleFullscreenQrCode"),
     );
   });
 
