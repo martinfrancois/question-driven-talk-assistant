@@ -1,4 +1,10 @@
-import { useId, useRef, type FormEvent, type JSX } from "react";
+import {
+  useId,
+  useRef,
+  type FormEvent,
+  type JSX,
+  type KeyboardEvent,
+} from "react";
 import {
   Dialog,
   DialogClose,
@@ -52,6 +58,12 @@ export function TextEditDialog({
     inputRef.current?.select();
   };
 
+  // The app's shortcuts would open another dialog on top or save the questions
+  // without this text.
+  const keepShortcutsInside = (event: KeyboardEvent) => {
+    if (event.ctrlKey) event.stopPropagation();
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
@@ -59,6 +71,7 @@ export function TextEditDialog({
         // The title and the field's label say everything there is to say.
         aria-describedby={undefined}
         onOpenAutoFocus={focusInput}
+        onKeyDown={keepShortcutsInside}
         data-testid="text-edit-dialog"
       >
         <SelectableTextFocusLock autoFocus={false}>

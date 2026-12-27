@@ -79,7 +79,7 @@ The other shortcuts are the same everywhere:
 - **Navigation**:
   - `Tab`: Move to the next question.
   - `Shift + Tab`: Move to the previous question.
-  - From an empty last question, `Tab` leaves the list. From the first question, `Shift + Tab` does.
+  - From an empty last question, `Tab` leaves the list. From the first question, `Shift + Tab` goes to its checkbox and then out of the list.
   - `Arrow Up`: Move cursor up within a question (if the question has multiple lines of text) or to the previous question.
   - `Arrow Down`: Move cursor down within a question (if the question has multiple lines of text) or to the next question.
 - **Question Management**:
