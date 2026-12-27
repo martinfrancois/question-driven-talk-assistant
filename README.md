@@ -53,6 +53,7 @@ Supported Browsers: Chrome, Firefox
     - Press `Ctrl + F` to enter full-screen mode, maximizing the application's visibility during your presentation.
 14. **Clearing All Questions**:
     - Press `Ctrl + Shift + Backspace` to clear all questions. A confirmation dialog will appear to prevent accidental deletion.
+    - Press `Ctrl + Z` to bring them back, as long as you haven't reloaded the page.
 15. **Accessing Help**:
     - Click the help icon in the bottom right corner or press `Ctrl + H` to open a pop-up window displaying all keyboard shortcuts and features for quick reference.
 
@@ -88,6 +89,8 @@ The other shortcuts are the same everywhere:
   - `Enter`: Add a new question below the current one.
   - `Backspace` on empty question: Delete the current question.
   - `Ctrl + Shift + Backspace`: Clear all questions upon confirming a dialog.
+  - `Ctrl + Z`: Bring back deleted or cleared questions. If you have typed since, it undoes the typing first. On macOS, `Cmd + Z` works too.
+  - `Ctrl + Shift + Z`: Delete them again. On macOS, `Cmd + Shift + Z` works too.
 - **Reordering Questions**:
   - `Ctrl + Shift + Up`: Move the current question up.
   - `Ctrl + Shift + Down`: Move the current question down.

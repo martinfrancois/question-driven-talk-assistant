@@ -12,7 +12,11 @@ import {
   useMoveQuestionDown,
   useClickCheckbox,
   useClearQuestions,
+  useUndoDeletion,
+  useRedoDeletion,
+  useDeletionHistory,
   createEmptyQuestion,
+  type Question,
 } from "./questions.ts";
 
 describe("questions store (properties)", () => {
@@ -97,6 +101,151 @@ describe("questions store (properties)", () => {
 
           act(() => result.current.clear());
           expect(result.current.qs.length).toBeGreaterThanOrEqual(1);
+        },
+      ),
+    );
+  });
+
+  const uniqueQuestions = fc.uniqueArray(
+    fc.record<Question>({
+      id: fc.string({ minLength: 1 }),
+      text: fc.string(),
+      answered: fc.boolean(),
+      highlighted: fc.boolean(),
+    }),
+    { selector: ({ id }) => id, minLength: 1, maxLength: 8 },
+  );
+
+  const renderHistory = () =>
+    renderHook(() => ({
+      questions: useQuestions(),
+      history: useDeletionHistory(),
+      setQuestions: useSetQuestions(),
+      updateText: useUpdateQuestionText(),
+      add: useAddQuestion(),
+      remove: useRemoveQuestion(),
+      clear: useClearQuestions(),
+      undo: useUndoDeletion(),
+      redo: useRedoDeletion(),
+    })).result;
+
+  it("undoes any number of deletions back to the original list, and redoes them", async () => {
+    const result = renderHistory();
+    // A number deletes the question at that index.
+    const deletion = fc.oneof(
+      fc.nat({ max: 7 }),
+      fc.constantFrom("clear", "add"),
+    );
+
+    await fc.assert(
+      fc.property(
+        uniqueQuestions,
+        fc.array(deletion, { maxLength: 8 }),
+        (questions, actions) => {
+          act(() => result.current.setQuestions(questions));
+          // The lists before and after each deletion in the history.
+          const steps: { before: Question[]; after: Question[] }[] = [];
+          actions.forEach((action, step) => {
+            const before = result.current.questions;
+            const deletions = result.current.history.undoable.length;
+            if (action === "add") {
+              // Undoing keeps additions, so start over from this list.
+              while (result.current.history.undoable.length > 0)
+                act(() => void result.current.undo());
+              steps.length = 0;
+              const added = { ...createEmptyQuestion(), id: `added-${step}` };
+              act(() => result.current.add(added));
+              return;
+            }
+            if (action === "clear") act(() => result.current.clear());
+            else if (before.length > 1)
+              act(() => result.current.remove(action));
+            if (result.current.history.undoable.length > deletions)
+              steps.push({ before, after: result.current.questions });
+          });
+
+          for (const { before } of [...steps].reverse()) {
+            act(() => void result.current.undo());
+            expect(result.current.questions).toEqual(before);
+          }
+          expect(result.current.undo()).toBeNull();
+          for (const { after } of steps) {
+            act(() => void result.current.redo());
+            expect(result.current.questions).toEqual(after);
+          }
+          expect(result.current.redo()).toBeNull();
+
+          // Leave nothing for the next run to undo.
+          while (result.current.history.undoable.length > 0)
+            act(() => void result.current.undo());
+        },
+      ),
+    );
+  });
+
+  it.each([
+    [
+      "typing",
+      (result: ReturnType<typeof renderHistory>) =>
+        result.current.updateText("b", "New"),
+    ],
+    [
+      "a new question",
+      (result: ReturnType<typeof renderHistory>) =>
+        result.current.add({ ...createEmptyQuestion(), id: "new" }),
+    ],
+    [
+      "another deletion",
+      (result: ReturnType<typeof renderHistory>) => result.current.remove(0),
+    ],
+  ])("can't redo a deletion any more after %s", (_, change) => {
+    const result = renderHistory();
+    const questions = ["a", "b", "c"].map((id) => ({
+      ...createEmptyQuestion(),
+      id,
+    }));
+    act(() => result.current.setQuestions(questions));
+    act(() => result.current.remove(1));
+    act(() => void result.current.undo());
+
+    act(() => change(result));
+
+    const before = result.current.questions;
+    act(() => expect(result.current.redo()).toBeNull());
+    expect(result.current.questions).toEqual(before);
+  });
+
+  it("records no deletion when nothing is deleted", () => {
+    const result = renderHistory();
+    act(() => result.current.setQuestions([createEmptyQuestion()]));
+
+    act(() => result.current.clear());
+    act(() => result.current.remove(1));
+
+    expect(result.current.history.undoable).toEqual([]);
+  });
+
+  it("keeps questions written after clearing the list when that is undone", async () => {
+    const result = renderHistory();
+
+    await fc.assert(
+      fc.property(
+        uniqueQuestions,
+        fc.string({ minLength: 1 }),
+        (questions, text) => {
+          // Clearing a single empty question deletes nothing.
+          fc.pre(questions.some((q) => q.text || q.answered || q.highlighted));
+          act(() => result.current.setQuestions(questions));
+          act(() => result.current.clear());
+          const [placeholder] = result.current.questions;
+          act(() => result.current.updateText(placeholder.id, text));
+
+          act(() => void result.current.undo());
+
+          expect(result.current.questions).toEqual([
+            ...questions,
+            { ...placeholder, text },
+          ]);
         },
       ),
     );

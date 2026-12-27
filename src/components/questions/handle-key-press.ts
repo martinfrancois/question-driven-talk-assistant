@@ -58,7 +58,7 @@ interface KeyPressContext extends HandleKeyPressDeps {
 type CaretPlacement = (value: string) => number;
 
 const atStart: CaretPlacement = () => 0;
-const atEnd: CaretPlacement = (value) => value.length;
+export const atEnd: CaretPlacement = (value) => value.length;
 const atEndOfFirstLine: CaretPlacement = (value) =>
   positionAtEndOfLine(value, 0);
 const atEndOfLastLine: CaretPlacement = (value) =>
@@ -68,7 +68,7 @@ const atEndOfLastLine: CaretPlacement = (value) =>
  * Focuses the textarea of the question with `id` and places its caret.
  * Returns false when that textarea isn't mounted.
  */
-function focusQuestion(
+export function focusQuestion(
   questionRefs: HandleKeyPressDeps["questionRefs"],
   id: string,
   caret: CaretPlacement,
