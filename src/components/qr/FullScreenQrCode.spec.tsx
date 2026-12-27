@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { renderHook, act } from "@testing-library/react";
 import { FullScreenQrCode } from "./FullScreenQrCode.tsx";
+import { ariaKeyShortcuts } from "@/lib/shortcuts.ts";
 import { StorageName, useSetQrCodeUrl } from "@/stores";
 import { pressKey } from "@/test-utils/keyboard.ts";
 import { interact } from "@/test-utils/react.ts";
@@ -158,6 +159,8 @@ describe("FullScreenQrCode", () => {
     expect(el?.getAttribute("role")).toBe("dialog");
     expect(el?.getAttribute("aria-modal")).toBe("true");
     expect(el?.getAttribute("aria-label")).toBe("Full Screen QR Code");
-    expect(el?.getAttribute("aria-keyshortcuts")).toBe("Control+Q Escape");
+    expect(el?.getAttribute("aria-keyshortcuts")).toBe(
+      `${ariaKeyShortcuts("toggleFullscreenQrCode")} Escape`,
+    );
   });
 });
