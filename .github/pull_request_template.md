@@ -24,6 +24,8 @@ To help me review your change, please follow the instructions in the template.
 
 Fixes/Resolves/Closes #[Issue Number]
 
+<!-- If nothing breaks, delete everything from here to the end, including the "Breaking Change" title. -->
+
 ## Breaking Change
 
-<!-- What is breaking and why we have to break it. Remove this section only if it was NOT a breaking change. -->
+<!-- What is breaking and why we have to break it. -->
