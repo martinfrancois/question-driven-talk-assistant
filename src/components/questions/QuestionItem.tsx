@@ -99,15 +99,15 @@ const QuestionItem: FC<QuestionItemProps> = ({
     announce(`Moved question "${question.text}" down.`);
   };
 
-  useShortcut("moveQuestionUp", moveUp, textareaRef);
-  useShortcut("moveQuestionDown", moveDown, textareaRef);
+  useShortcut("moveQuestionUp", moveUp, { target: textareaRef });
+  useShortcut("moveQuestionDown", moveDown, { target: textareaRef });
   useShortcut(
     "clickCheckbox",
     () => {
       clickCheckbox(question.id);
       announce(describeCheckboxClick(question));
     },
-    textareaRef,
+    { target: textareaRef },
   );
 
   /**

@@ -16,6 +16,7 @@ import {
 import QuestionItem from "./QuestionItem.tsx";
 import { Question, useQuestions, useSetQuestions } from "@/stores";
 import { reorderQuestionsByIds } from "@/lib/questions-utils.ts";
+import { useUndoDeletionShortcuts } from "./use-undo-deletion.ts";
 import { useShortcut } from "@/components/hooks/use-shortcut.ts";
 
 type TextareaRef = React.RefObject<HTMLTextAreaElement | null>;
@@ -87,6 +88,8 @@ const QuestionList: FC = () => {
     },
     [],
   );
+
+  useUndoDeletionShortcuts(questionRefs);
 
   useShortcut("editFirstQuestion", () => {
     const textarea = questionRefs.current.get(questions[0].id)?.current;

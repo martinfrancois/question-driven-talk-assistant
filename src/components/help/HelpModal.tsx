@@ -238,6 +238,10 @@ function ManagingQuestions() {
       <ShortcutRow name="clearQuestions">
         Clear all questions (with confirmation)
       </ShortcutRow>
+      <ShortcutRow name="undoDeletion">
+        Bring back deleted or cleared questions
+      </ShortcutRow>
+      <ShortcutRow name="redoDeletion">Delete them again</ShortcutRow>
     </Section>
   );
 }

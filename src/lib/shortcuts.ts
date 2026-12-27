@@ -45,6 +45,15 @@ export const shortcuts = {
   },
   editFirstQuestion: "Control+Shift+E",
   clearQuestions: "Control+Shift+Backspace",
+  // On macOS the usual Cmd works too.
+  undoDeletion: {
+    default: "Control+Z",
+    alternates: [{ default: null, mac: "Meta+Z" }],
+  },
+  redoDeletion: {
+    default: "Control+Shift+Z",
+    alternates: [{ default: null, mac: "Shift+Meta+Z" }],
+  },
   clickCheckbox: "Control+Enter",
   moveQuestionUp: "Control+Shift+ArrowUp",
   moveQuestionDown: "Control+Shift+ArrowDown",

@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import Modal from "../ui/Modal.tsx";
-import { useClearQuestions } from "@/stores";
+import { announce, useClearQuestions } from "@/stores";
+import { shortcutKeys } from "@/lib/shortcuts.ts";
 import { useShortcut } from "@/components/hooks/use-shortcut.ts";
 
 export function ClearQuestionsModal() {
@@ -13,15 +14,18 @@ export function ClearQuestionsModal() {
 
   const confirmClear = useCallback(() => {
     clearQuestions();
+    announce("Cleared all questions.");
     setShowClearModal(false);
   }, [clearQuestions]);
 
   useShortcut("clearQuestions", openClearModal);
 
+  const undoKeys = shortcutKeys("undoDeletion").join(" + ");
+
   return (
     <Modal
       title="Confirm Clear"
-      message="Are you sure you want to clear the list?"
+      message={`Are you sure you want to clear the list? ${undoKeys} brings it back until you reload the page.`}
       confirmText="Clear"
       onConfirm={confirmClear}
       onCancel={closeClearModal}

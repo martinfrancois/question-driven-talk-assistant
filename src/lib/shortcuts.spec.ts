@@ -21,6 +21,8 @@ describe("shortcuts", () => {
     editFooter: "Ctrl+Shift+F",
     editFirstQuestion: "Ctrl+Shift+E",
     clearQuestions: "Ctrl+Shift+Backspace",
+    undoDeletion: "Ctrl+Z",
+    redoDeletion: "Ctrl+Shift+Z",
     clickCheckbox: "Ctrl+Enter",
     moveQuestionUp: "Ctrl+Shift+Up",
     moveQuestionDown: "Ctrl+Shift+Down",
