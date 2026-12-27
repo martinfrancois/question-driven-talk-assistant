@@ -48,7 +48,7 @@ test.describe("QuestionItem e2e tests", () => {
       await questionItemPage.pressKey("Backspace");
 
       // then
-      await expect(questionItemPage.questionItem).not.toBeVisible();
+      await questionItemPage.expectDeleted();
 
       // Verify localStorage is updated
       const updatedQuestions = await appPage.getQuestions();
@@ -73,7 +73,7 @@ test.describe("QuestionItem e2e tests", () => {
       await questionItemPage.pressKey("Backspace");
 
       // then
-      await expect(questionItemPage.questionItem).toBeVisible();
+      await questionItemPage.expectVisible();
       await questionListPage.expectEqualQuestionTexts(testQuestions);
     });
 
@@ -96,7 +96,7 @@ test.describe("QuestionItem e2e tests", () => {
       await questionItemPage.pressKey("Backspace");
 
       // then
-      await expect(questionItemPage.questionItem).toBeVisible();
+      await questionItemPage.expectVisible();
       await questionListPage.expectEqualQuestionTexts(testQuestions);
     });
 
@@ -119,7 +119,7 @@ test.describe("QuestionItem e2e tests", () => {
       await questionItemPage.pressKey("Backspace");
 
       // then
-      await expect(questionItemPage.questionItem).toBeVisible();
+      await questionItemPage.expectVisible();
 
       // Verify that text is now '' instead of '\n'
       const updatedQuestion = (await appPage.getQuestions()).find(
@@ -173,7 +173,7 @@ test.describe("QuestionItem e2e tests", () => {
       await currentQuestionItemPage.pressKey("ArrowDown");
 
       // then
-      await expect(nextQuestionItemPage.textarea).toBeFocused();
+      await nextQuestionItemPage.expectFocused();
 
       // Verify cursor is NOT at the beginning of the line
       const selectionStart = await nextQuestionItemPage.getCursorPosition();
@@ -205,7 +205,7 @@ test.describe("QuestionItem e2e tests", () => {
       await currentQuestionItemPage.pressKey("ArrowUp");
 
       // then
-      await expect(previousQuestionItemPage.textarea).toBeFocused();
+      await previousQuestionItemPage.expectFocused();
     });
   });
 
@@ -233,7 +233,7 @@ test.describe("QuestionItem e2e tests", () => {
       // Verify that new question is focused
       const newQuestionId = updatedQuestions[1].id;
       const newQuestionItemPage = getQuestionItemPage(page, newQuestionId);
-      await expect(newQuestionItemPage.textarea).toBeFocused();
+      await newQuestionItemPage.expectFocused();
     });
 
     test("should add new question when Tab is pressed at last question and text is non-empty", async ({
@@ -259,7 +259,7 @@ test.describe("QuestionItem e2e tests", () => {
       // Verify that new question is focused
       const newQuestionId = updatedQuestions[1].id;
       const newQuestionItemPage = getQuestionItemPage(page, newQuestionId);
-      await expect(newQuestionItemPage.textarea).toBeFocused();
+      await newQuestionItemPage.expectFocused();
     });
 
     test("should handle Tab key to move focus to next question", async ({
@@ -283,7 +283,7 @@ test.describe("QuestionItem e2e tests", () => {
       await currentQuestionItemPage.pressKey("Tab");
 
       // then
-      await expect(nextQuestionItemPage.textarea).toBeFocused();
+      await nextQuestionItemPage.expectFocused();
     });
 
     test("should handle Shift+Tab to move focus to previous question", async ({
@@ -310,7 +310,7 @@ test.describe("QuestionItem e2e tests", () => {
       await currentQuestionItemPage.pressKey("Shift+Tab");
 
       // then
-      await expect(previousQuestionItemPage.textarea).toBeFocused();
+      await previousQuestionItemPage.expectFocused();
     });
   });
 
@@ -348,8 +348,8 @@ test.describe("QuestionItem e2e tests", () => {
       const questionItemPage = getQuestionItemPage(page, testQuestion.id);
 
       // when
-      await questionItemPage.toggleAnswered(); // Highlight
-      await questionItemPage.toggleAnswered(); // Mark as answered
+      await questionItemPage.clickCheckbox(); // Highlight
+      await questionItemPage.clickCheckbox(); // Mark as answered
 
       // then
       const updatedQuestion = (await appPage.getQuestions()).find(
@@ -370,8 +370,8 @@ test.describe("QuestionItem e2e tests", () => {
 
       await questionItemPage.focusTextarea();
       await questionItemPage.setText(newText);
-      await questionItemPage.toggleAnswered(); // Highlight
-      await questionItemPage.toggleAnswered(); // Mark as answered
+      await questionItemPage.clickCheckbox(); // Highlight
+      await questionItemPage.clickCheckbox(); // Mark as answered
 
       // when
       await appPage.reload();

@@ -43,12 +43,8 @@ export class QuestionListPage extends AppPage {
     // on page
     const questionItems = await this.questionItems.all();
     expect(questionItems).toHaveLength(1);
-    const questionItem = new QuestionItemPage(
-      this.page,
-      undefined,
-      questionItems[0],
-    );
-    await questionItem.verifyVisible();
+    const questionItem = new QuestionItemPage(this.page, questionItems[0]);
+    await questionItem.expectVisible();
     await questionItem.expectText("");
     await questionItem.expectAnswered(false);
     await questionItem.expectHighlighted(false);

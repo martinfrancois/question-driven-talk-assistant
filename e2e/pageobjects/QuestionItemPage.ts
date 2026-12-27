@@ -1,24 +1,21 @@
 import { Page, Locator, expect } from "@playwright/test";
 import { AppPage } from "./AppPage";
 
-// TODO needs some polish, check if it covers all cases
+/** One question in the list, found by its id or by the locator of its row. */
 export class QuestionItemPage extends AppPage {
   readonly questionItem: Locator;
   readonly checkbox: Locator;
   readonly textarea: Locator;
   readonly reorderButton: Locator;
 
-  constructor(page: Page, questionId?: string, questionItem?: Locator) {
+  constructor(page: Page, question: string | Locator) {
     super(page);
-    if (questionItem) {
-      this.questionItem = questionItem;
-    } else {
-      this.questionItem = page.getByTestId(`question-item-${questionId}`);
-    }
-    this.checkbox = this.questionItem.locator(
-      '[data-testid^="question-checkbox-"]',
-    );
-    this.textarea = this.questionItem.locator("textarea");
+    this.questionItem =
+      typeof question === "string"
+        ? page.getByTestId(`question-item-${question}`)
+        : question;
+    this.checkbox = this.questionItem.getByTestId(/^question-checkbox-/);
+    this.textarea = this.questionItem.getByRole("textbox");
     this.reorderButton = this.questionItem.getByTestId("reorder-button");
   }
 
@@ -30,90 +27,87 @@ export class QuestionItemPage extends AppPage {
     await this.textarea.fill(content);
   }
 
-  async expectHighlighted(highlighted: boolean): Promise<void> {
-    let expectation = expect(this.textarea);
-    if (!highlighted) {
-      expectation = expectation.not;
-    }
-    await expectation.toHaveAttribute("data-highlighted", "true");
-  }
-
-  async expectText(text: string): Promise<void> {
-    await expect(this.textarea).toHaveText(text);
-  }
-
-  async expectAnswered(answered: boolean): Promise<void> {
-    let expectation = expect(this.checkbox);
-    if (!answered) {
-      expectation = expectation.not;
-    }
-    await expectation.toBeChecked();
-  }
-
-  async expectReorderButtonVisible(visible: boolean): Promise<void> {
-    let expectation = expect(this.reorderButton);
-    if (!visible) {
-      expectation = expectation.not;
-    }
-    await expectation.toHaveCSS("opacity", "1");
-  }
-
+  /** Presses a key in the textarea, unlike `press`, which targets the page. */
   async pressKey(key: string): Promise<void> {
     await this.textarea.press(key);
   }
 
-  async toggleAnswered(): Promise<void> {
+  /** Moves on to the next state: highlighted, then answered, then neither. */
+  async clickCheckbox(): Promise<void> {
     await this.checkbox.click();
   }
 
-  async verifyVisible(): Promise<void> {
+  async moveUpWithShortcut(): Promise<void> {
+    await this.pressKey("Control+Shift+ArrowUp");
+  }
+
+  async moveDownWithShortcut(): Promise<void> {
+    await this.pressKey("Control+Shift+ArrowDown");
+  }
+
+  async moveCursorToStart(): Promise<void> {
+    await this.setCursorPosition(0);
+  }
+
+  async moveCursorToEnd(): Promise<void> {
+    await this.setCursorPosition((await this.textarea.inputValue()).length);
+  }
+
+  async setCursorPosition(position: number): Promise<void> {
+    await this.textarea.evaluate(
+      (el: HTMLTextAreaElement, pos) => el.setSelectionRange(pos, pos),
+      position,
+    );
+  }
+
+  async getCursorPosition(): Promise<number> {
+    return await this.textarea.evaluate(
+      (el: HTMLTextAreaElement) => el.selectionStart,
+    );
+  }
+
+  async getFontSize(): Promise<number> {
+    return await this.textarea.evaluate((el) =>
+      parseFloat(getComputedStyle(el).fontSize),
+    );
+  }
+
+  async getTextareaHeight(): Promise<number> {
+    return await this.textarea.evaluate(
+      (el) => el.getBoundingClientRect().height,
+    );
+  }
+
+  async expectVisible(): Promise<void> {
     await expect(this.questionItem).toBeVisible();
     await expect(this.checkbox).toBeVisible();
     await expect(this.textarea).toBeVisible();
   }
 
-  async moveCursorToEnd(): Promise<void> {
-    await this.textarea.evaluate((el: HTMLTextAreaElement) => {
-      const value = el.value;
-      el.selectionStart = el.selectionEnd = value.length;
-    });
+  async expectDeleted(): Promise<void> {
+    await expect(this.questionItem).toHaveCount(0);
   }
 
-  async moveCursorToStart(): Promise<void> {
-    await this.textarea.evaluate((el: HTMLTextAreaElement) => {
-      el.selectionStart = el.selectionEnd = 0;
-    });
+  async expectFocused(): Promise<void> {
+    await expect(this.textarea).toBeFocused();
   }
 
-  async setCursorPosition(position: number): Promise<void> {
-    await this.textarea.evaluate((el: HTMLTextAreaElement, pos: number) => {
-      el.selectionStart = el.selectionEnd = pos;
-    }, position);
+  async expectText(text: string): Promise<void> {
+    await expect(this.textarea).toHaveValue(text);
   }
 
-  async getCursorPosition(): Promise<number> {
-    return await this.textarea.evaluate(
-      (el: HTMLTextAreaElement) => el.selectionStart || 0,
+  async expectHighlighted(highlighted: boolean): Promise<void> {
+    await expect(this.textarea).toHaveAttribute(
+      "data-highlighted",
+      String(highlighted),
     );
   }
 
-  async moveQuestionUpShortcut(): Promise<void> {
-    await this.textarea.press("Control+Shift+ArrowUp");
+  async expectAnswered(answered: boolean): Promise<void> {
+    await expect(this.checkbox).toBeChecked({ checked: answered });
   }
 
-  async moveQuestionDownShortcut(): Promise<void> {
-    await this.textarea.press("Control+Shift+ArrowDown");
-  }
-
-  async getFontSize(): Promise<number> {
-    return await this.textarea.evaluate((el: HTMLElement) =>
-      parseFloat(getComputedStyle(el).fontSize),
-    );
-  }
-
-  public async getTextareaHeight(): Promise<number> {
-    return await this.textarea.evaluate(
-      (el: HTMLTextAreaElement) => el.getBoundingClientRect().height,
-    );
+  async expectReorderButtonVisible(visible: boolean): Promise<void> {
+    await expect(this.reorderButton).toHaveCSS("opacity", visible ? "1" : "0");
   }
 }

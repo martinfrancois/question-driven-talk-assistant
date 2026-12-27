@@ -183,7 +183,6 @@ test.describe("MainLayout e2e tests that seed localStorage", () => {
     await new QrCodeComponentPage(page).gotoWithExampleQrCodeUrl();
     const question = new QuestionItemPage(
       page,
-      undefined,
       new QuestionListPage(page).questionItems.first(),
     );
     await question.focusTextarea();
@@ -200,8 +199,8 @@ test.describe("MainLayout e2e tests that seed localStorage", () => {
 
     await qr.click({ position: { x: 5, y: 5 } });
     await expect(qr).toBeHidden();
-    await expect(question.textarea).toBeFocused();
-    await expect(question.textarea).toHaveValue("");
+    await question.expectFocused();
+    await question.expectText("");
   });
 
   for (const first of ["Help", "QR code"]) {

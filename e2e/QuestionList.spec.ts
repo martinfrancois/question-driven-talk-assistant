@@ -20,7 +20,7 @@ test.describe("QuestionList e2e tests", () => {
     await questionListPage.verifyItemCount(preloadedQuestions.length);
     for (const preloadedQuestion of preloadedQuestions) {
       const questionItem = new QuestionItemPage(page, preloadedQuestion.id);
-      await questionItem.verifyVisible();
+      await questionItem.expectVisible();
       await questionItem.expectText(preloadedQuestion.text);
       await questionItem.expectAnswered(preloadedQuestion.answered);
       await questionItem.expectHighlighted(preloadedQuestion.highlighted);
@@ -68,7 +68,7 @@ test.describe("QuestionList e2e tests", () => {
     const questionItemPage = new QuestionItemPage(page, questionsBefore[0].id);
 
     // when
-    await questionItemPage.moveQuestionDownShortcut();
+    await questionItemPage.moveDownWithShortcut();
 
     // then
     await verifyOrderChanged(questionsBefore);
@@ -82,7 +82,7 @@ test.describe("QuestionList e2e tests", () => {
     const questionItemPage = new QuestionItemPage(page, questionsBefore[1].id);
 
     // when
-    await questionItemPage.moveQuestionUpShortcut();
+    await questionItemPage.moveUpWithShortcut();
 
     // then
     await verifyOrderChanged(questionsBefore);
@@ -96,7 +96,7 @@ test.describe("QuestionList e2e tests", () => {
     const questionItemPage = new QuestionItemPage(page, questionsBefore[0].id);
 
     // when
-    await questionItemPage.moveQuestionUpShortcut();
+    await questionItemPage.moveUpWithShortcut();
 
     // then
     await questionListPage.expectEqualQuestionTexts(questionsBefore);
@@ -110,7 +110,7 @@ test.describe("QuestionList e2e tests", () => {
     const questionItemPage = new QuestionItemPage(page, questionsBefore[2].id);
 
     // when
-    await questionItemPage.moveQuestionDownShortcut();
+    await questionItemPage.moveDownWithShortcut();
 
     // then
     await questionListPage.expectEqualQuestionTexts(questionsBefore);
