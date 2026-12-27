@@ -192,4 +192,33 @@ test.describe("Undo deletion e2e tests", () => {
       await expectTexts(page, [""]);
     });
   }
+
+  for (const { platform, redo } of [
+    { platform: "MacIntel", redo: "Meta+Shift+z" },
+    { platform: "Linux x86_64", redo: "Control+Shift+z" },
+  ]) {
+    test(`should not delete the questions behind a dialog with ${redo}`, async ({
+      page,
+    }) => {
+      // given
+      await page.addInitScript((value) => {
+        Object.defineProperty(navigator, "platform", { value });
+        Object.defineProperty(navigator, "userAgent", { value });
+      }, platform);
+      await open(page, ["First", "Second"]);
+      await clearList(page);
+      await page.keyboard.press("Control+z");
+      await expectTexts(page, ["First", "Second"]);
+      await page.getByTestId("main-header").click();
+      await page.getByRole("button", { name: "Cancel" }).focus();
+
+      // when
+      await page.keyboard.press(redo);
+      await page.keyboard.press("Escape");
+
+      // then
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expectTexts(page, ["First", "Second"]);
+    });
+  }
 });
