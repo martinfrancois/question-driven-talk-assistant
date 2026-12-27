@@ -7,6 +7,8 @@ Easily add, highlight, and track questions, with intuitive keyboard shortcuts an
 
 You can use it here: https://qa.fmartin.ch
 
+![A list of audience questions: two are answered and crossed out, the current one is highlighted and two are still open. A QR code is in the top right corner.](./docs/images/screenshot.png)
+
 Supported Browsers: Chrome, Firefox
 
 ## User Documentation
