@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { resolveHotkeys } from "@tanstack/react-hotkeys";
 import { ariaKeyShortcuts, shortcutKeys, shortcuts } from "./shortcuts.ts";
 import type { ShortcutName } from "./shortcuts.ts";
 
@@ -43,6 +44,17 @@ describe("shortcuts", () => {
         toggleFullscreenQrCode: "Ctrl+B",
         editQrCodeUrl: "Ctrl+Shift+B",
       });
+    },
+  );
+
+  it.each(["mac", "windows", "linux"] as const)(
+    "never gives two shortcuts the same keys on %s",
+    (platform) => {
+      const keys = names.flatMap((name): string[] =>
+        resolveHotkeys(shortcuts[name], platform),
+      );
+
+      expect(keys).toEqual([...new Set(keys)]);
     },
   );
 
