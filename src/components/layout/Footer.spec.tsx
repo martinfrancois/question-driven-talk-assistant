@@ -1,31 +1,22 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { Footer } from "./Footer.tsx";
+import {
+  cancelTextEdit,
+  saveTextEdit,
+  textEditDialogTitle,
+} from "@/test-utils/text-edit-dialog.ts";
 import { StorageName } from "@/stores";
 import { pressKey } from "@/test-utils/keyboard.ts";
 import { interact } from "@/test-utils/react.ts";
 
 /**
- * Renders the real `Footer` against the real zustand layout store and the real
- * `@tanstack/react-hotkeys`. Only `window.prompt` is stubbed, because a native
- * browser dialog cannot run unattended.
+ * Renders the real `Footer` against the real zustand layout store, the real
+ * `@tanstack/react-hotkeys` and the real Radix dialog.
  */
 describe("Footer", () => {
-  let promptCalls: (string | undefined)[] = [];
-  let promptAnswer: string | null = null;
-
   beforeEach(() => {
-    promptCalls = [];
-    promptAnswer = null;
     localStorage.removeItem(StorageName.LAYOUT);
-    vi.stubGlobal("prompt", (message?: string) => {
-      promptCalls.push(message);
-      return promptAnswer;
-    });
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
   });
 
   const footerButton = (container: HTMLElement): HTMLButtonElement => {
@@ -42,10 +33,8 @@ describe("Footer", () => {
    */
   const renderWithFooter = async (text: string): Promise<HTMLElement> => {
     const { container } = await render(<Footer />);
-    promptAnswer = text;
     await interact(() => footerButton(container).click());
-    promptCalls = [];
-    promptAnswer = null;
+    await saveTextEdit(text);
     return container;
   };
 
@@ -55,34 +44,34 @@ describe("Footer", () => {
     expect(footerButton(container).textContent).toBe("François Martin");
   });
 
-  it("writes the prompt answer back into the store", async () => {
+  it("stores the text entered in the dialog", async () => {
     const container = await renderWithFooter("Old footer");
 
-    promptAnswer = "New footer";
     await interact(() => footerButton(container).click());
+    expect(textEditDialogTitle()).toBe("Edit Footer");
+    await saveTextEdit("New footer");
 
-    expect(promptCalls).toEqual(["Edit Footer"]);
     expect(footerButton(container).textContent).toBe("New footer");
   });
 
-  it("keeps the footer when the prompt is cancelled", async () => {
+  it("keeps the footer when the dialog is cancelled", async () => {
     const container = await renderWithFooter("Unchanged");
 
-    promptAnswer = null;
     await interact(() => footerButton(container).click());
+    await cancelTextEdit();
 
     expect(footerButton(container).textContent).toBe("Unchanged");
   });
 
-  it("opens the footer prompt via the ctrl+shift+f hotkey", async () => {
+  it("opens the footer dialog via the ctrl+shift+f hotkey", async () => {
     const container = await renderWithFooter("Before hotkey");
 
-    promptAnswer = "After hotkey";
     await interact(() => {
       pressKey({ key: "F", code: "KeyF", ctrl: true, shift: true });
     });
+    expect(textEditDialogTitle()).toBe("Edit Footer");
+    await saveTextEdit("After hotkey");
 
-    expect(promptCalls).toEqual(["Edit Footer"]);
     expect(footerButton(container).textContent).toBe("After hotkey");
   });
 
@@ -93,7 +82,7 @@ describe("Footer", () => {
       pressKey({ key: "F", code: "KeyF", shift: true });
     });
 
-    expect(promptCalls).toEqual([]);
+    expect(textEditDialogTitle()).toBeNull();
   });
 
   it("describes a filled footer for assistive technology", async () => {

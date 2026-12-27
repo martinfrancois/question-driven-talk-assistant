@@ -29,7 +29,8 @@ const GuidedTour = () => {
         dismissKeyAction: false,
         overlayClickAction: false,
         primaryColor: "#00aaff",
-        zIndex: 10000,
+        // Below the dialogs, which the tour asks you to open and fill in.
+        zIndex: 40,
       }}
       styles={{
         buttonClose: { display: "none" },

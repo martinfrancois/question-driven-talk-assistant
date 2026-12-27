@@ -23,7 +23,6 @@ describe("GuidedTour", () => {
     localStorage.removeItem(StorageName.ONBOARDING);
     localStorage.removeItem(StorageName.QUESTIONS);
     localStorage.removeItem(StorageName.QR_CODE);
-    vi.stubGlobal("prompt", () => null);
   });
 
   afterEach(() => {
@@ -143,7 +142,6 @@ describe("guided tour steps", () => {
   beforeEach(() => {
     localStorage.removeItem(StorageName.QUESTIONS);
     localStorage.removeItem(StorageName.QR_CODE);
-    vi.stubGlobal("prompt", () => null);
   });
 
   afterEach(() => {

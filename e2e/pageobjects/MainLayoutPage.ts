@@ -18,23 +18,23 @@ export class MainLayoutPage extends AppPage {
   }
 
   async editHeader(newTitle: string): Promise<void> {
-    this.page.on("dialog", (dialog) => dialog.accept(newTitle));
     await this.header.click();
+    await this.answerTextDialog(newTitle);
   }
 
   async editHeaderWithKeyboard(newTitle: string, key: string): Promise<void> {
-    this.page.on("dialog", (dialog) => dialog.accept(newTitle));
     await this.header.press(key);
+    await this.answerTextDialog(newTitle);
   }
 
   async editFooter(newFooter: string): Promise<void> {
-    this.page.on("dialog", (dialog) => dialog.accept(newFooter));
     await this.footer.click();
+    await this.answerTextDialog(newFooter);
   }
 
   async editFooterWithKeyboard(newFooter: string, key: string): Promise<void> {
-    this.page.on("dialog", (dialog) => dialog.accept(newFooter));
     await this.footer.press(key);
+    await this.answerTextDialog(newFooter);
   }
 
   async toggleTimeFormat(): Promise<void> {

@@ -1,8 +1,9 @@
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import type { JSX, KeyboardEvent } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { useShortcut } from "@/components/hooks/use-shortcut.ts";
 import { ariaKeyShortcuts } from "@/lib/shortcuts.ts";
+import { TextEditDialog } from "@/components/ui/TextEditDialog.tsx";
 import {
   useQrCodeUrl,
   useSetQrCodeUrl,
@@ -18,12 +19,12 @@ export default function QrCodeComponent(): JSX.Element {
   const size = useQrCodeSize();
   const setSize = useSetQrCodeSize();
 
-  const handleClick = useCallback(() => {
-    const newURL = prompt("Enter QR Code URL", url);
-    if (newURL !== null) setUrl(newURL);
-  }, [url, setUrl]);
+  const [isEditing, setIsEditing] = useState(false);
 
-  useShortcut("editQrCodeUrl", handleClick);
+  const editUrl = useCallback(() => setIsEditing(true), []);
+  const closeDialog = useCallback(() => setIsEditing(false), []);
+
+  useShortcut("editQrCodeUrl", editUrl);
 
   const brHandleProps = useResizeHandleProps(
     "bottom-right",
@@ -41,19 +42,19 @@ export default function QrCodeComponent(): JSX.Element {
   const onUrlButtonKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      handleClick();
+      editUrl();
     }
   };
 
   // The resize handles sit next to the URL button, not inside it: a slider
   // nested in a button is an invalid nested control, and their clicks and
-  // keys would bubble up and open the URL prompt.
+  // keys would bubble up and open the URL dialog.
   return (
     <div className="group relative inline-block">
       <div
         role="button"
         tabIndex={0}
-        onClick={handleClick}
+        onClick={editUrl}
         onKeyDown={onUrlButtonKeyDown}
         aria-label={
           url
@@ -102,6 +103,16 @@ export default function QrCodeComponent(): JSX.Element {
           />
         </>
       )}
+
+      <TextEditDialog
+        title="Enter QR Code URL"
+        label="URL"
+        value={url}
+        inputMode="url"
+        isOpen={isEditing}
+        onSave={setUrl}
+        onClose={closeDialog}
+      />
     </div>
   );
 }

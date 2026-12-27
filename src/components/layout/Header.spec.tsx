@@ -1,33 +1,23 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { act } from "@testing-library/react";
 import { Header } from "./Header.tsx";
 import { ariaKeyShortcuts } from "@/lib/shortcuts.ts";
+import {
+  cancelTextEdit,
+  saveTextEdit,
+  textEditDialogTitle,
+} from "@/test-utils/text-edit-dialog.ts";
 import { StorageName } from "@/stores";
 import { pressKey } from "@/test-utils/keyboard.ts";
 
 /**
- * Renders the real `Header` against the real zustand layout store and the real
- * `@tanstack/react-hotkeys`. The only stub is `window.prompt`, a browser dialog that
- * cannot run unattended; every library the component integrates with runs for
- * real.
+ * Renders the real `Header` against the real zustand layout store, the real
+ * `@tanstack/react-hotkeys` and the real Radix dialog.
  */
 describe("Header", () => {
-  let promptCalls: (string | undefined)[] = [];
-  let promptAnswer: string | null = null;
-
   beforeEach(() => {
-    promptCalls = [];
-    promptAnswer = null;
     localStorage.removeItem(StorageName.LAYOUT);
-    vi.stubGlobal("prompt", (message?: string) => {
-      promptCalls.push(message);
-      return promptAnswer;
-    });
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
   });
 
   const titleButton = (container: HTMLElement): HTMLButtonElement => {
@@ -51,10 +41,8 @@ describe("Header", () => {
    */
   const renderWithTitle = async (title: string): Promise<HTMLElement> => {
     const { container } = await render(<Header />);
-    promptAnswer = title;
     await clickTitleButton(container);
-    promptCalls = [];
-    promptAnswer = null;
+    await saveTextEdit(title);
     return container;
   };
 
@@ -64,45 +52,44 @@ describe("Header", () => {
     expect(titleButton(container).textContent).toBe("Ask me anything");
   });
 
-  it("writes the prompt answer back into the store", async () => {
+  it("stores the text entered in the dialog", async () => {
     const container = await renderWithTitle("Old title");
 
-    promptAnswer = "New title";
     await clickTitleButton(container);
+    expect(textEditDialogTitle()).toBe("Edit Title");
+    await saveTextEdit("New title");
 
-    expect(promptCalls).toEqual(["Edit Title"]);
     expect(titleButton(container).textContent).toBe("New title");
   });
 
-  it("keeps the title when the prompt is cancelled", async () => {
+  it("keeps the title when the dialog is cancelled", async () => {
     const container = await renderWithTitle("Unchanged");
 
-    promptAnswer = null;
     await clickTitleButton(container);
+    await cancelTextEdit();
 
-    expect(promptCalls).toEqual(["Edit Title"]);
     expect(titleButton(container).textContent).toBe("Unchanged");
   });
 
-  it("accepts an empty title from the prompt", async () => {
+  it("accepts an empty title from the dialog", async () => {
     const container = await renderWithTitle("Something");
 
-    promptAnswer = "";
     await clickTitleButton(container);
 
+    await saveTextEdit("");
     expect(titleButton(container).textContent).toBe("");
   });
 
-  it("opens the title prompt via the ctrl+shift+t hotkey", async () => {
+  it("opens the title dialog via the ctrl+shift+t hotkey", async () => {
     const container = await renderWithTitle("Before hotkey");
 
-    promptAnswer = "After hotkey";
     await act(async () => {
       pressKey({ key: "T", code: "KeyT", ctrl: true, shift: true });
       await Promise.resolve();
     });
+    expect(textEditDialogTitle()).toBe("Edit Title");
+    await saveTextEdit("After hotkey");
 
-    expect(promptCalls).toEqual(["Edit Title"]);
     expect(titleButton(container).textContent).toBe("After hotkey");
   });
 
@@ -114,7 +101,7 @@ describe("Header", () => {
       await Promise.resolve();
     });
 
-    expect(promptCalls).toEqual([]);
+    expect(textEditDialogTitle()).toBeNull();
   });
 
   it("describes a filled title for assistive technology", async () => {

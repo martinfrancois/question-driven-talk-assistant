@@ -1,16 +1,17 @@
 import { useFooter, useSetFooter } from "@/stores";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useShortcut } from "@/components/hooks/use-shortcut.ts";
 import { ariaKeyShortcuts } from "@/lib/shortcuts.ts";
+import { TextEditDialog } from "@/components/ui/TextEditDialog.tsx";
 
 export function Footer() {
   const footer = useFooter();
   const setFooter = useSetFooter();
 
-  const editFooter = useCallback(() => {
-    const newFooter = prompt("Edit Footer", footer);
-    if (newFooter !== null) setFooter(newFooter);
-  }, [footer, setFooter]);
+  const [isEditing, setIsEditing] = useState(false);
+
+  const editFooter = useCallback(() => setIsEditing(true), []);
+  const closeDialog = useCallback(() => setIsEditing(false), []);
 
   useShortcut("editFooter", editFooter);
 
@@ -34,6 +35,14 @@ export function Footer() {
       >
         {footer}
       </button>
+      <TextEditDialog
+        title="Edit Footer"
+        label="Footer"
+        value={footer}
+        isOpen={isEditing}
+        onSave={setFooter}
+        onClose={closeDialog}
+      />
     </footer>
   );
 }

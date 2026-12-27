@@ -14,6 +14,7 @@ import {
 } from "./stores";
 import { keyDown, keyUp, pressKey } from "./test-utils/keyboard.ts";
 import { interact } from "./test-utils/react.ts";
+import { textEditDialogTitle } from "./test-utils/text-edit-dialog.ts";
 
 interface RecordedWrite {
   fileName: string | undefined;
@@ -47,7 +48,6 @@ describe("App", () => {
     for (const name of Object.values(StorageName)) {
       localStorage.removeItem(name);
     }
-    vi.stubGlobal("prompt", () => null);
     testWindow.showSaveFilePicker = (options?: SaveFilePickerOptions) => {
       let content = "";
       return Promise.resolve({
@@ -342,15 +342,13 @@ describe("App", () => {
     const request = vi
       .spyOn(screenfull, "request")
       .mockResolvedValue(undefined);
-    const editFooter = vi.fn(() => null);
-    vi.stubGlobal("prompt", editFooter);
     await renderApp();
 
     await interact(() => {
       pressKey({ key: "F", code: "KeyF", ctrl: true, shift: true });
     });
 
-    expect(editFooter).toHaveBeenCalledTimes(1);
+    expect(textEditDialogTitle()).toBe("Edit Footer");
     expect(request).not.toHaveBeenCalled();
   });
 

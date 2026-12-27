@@ -175,4 +175,12 @@ export class AppPage {
   async press(key: string) {
     await this.page.press("body", key);
   }
+
+  /** Replaces the text in the open text dialog and saves it. */
+  async answerTextDialog(text: string): Promise<void> {
+    const dialog = this.page.getByTestId("text-edit-dialog");
+    await dialog.getByRole("textbox").fill(text);
+    await dialog.getByRole("textbox").press("Enter");
+    await expect(dialog).toBeHidden();
+  }
 }

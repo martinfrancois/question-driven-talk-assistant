@@ -1,17 +1,18 @@
 import { useSetTitle, useTitle } from "@/stores";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import TimeDisplay from "./TimeDisplay.tsx";
 import { useShortcut } from "@/components/hooks/use-shortcut.ts";
 import { ariaKeyShortcuts } from "@/lib/shortcuts.ts";
+import { TextEditDialog } from "@/components/ui/TextEditDialog.tsx";
 
 export function Header() {
   const title = useTitle();
   const setTitle = useSetTitle();
 
-  const editTitle = useCallback(() => {
-    const newTitle = prompt("Edit Title", title);
-    if (newTitle !== null) setTitle(newTitle);
-  }, [setTitle, title]);
+  const [isEditing, setIsEditing] = useState(false);
+
+  const editTitle = useCallback(() => setIsEditing(true), []);
+  const closeDialog = useCallback(() => setIsEditing(false), []);
 
   useShortcut("editTitle", editTitle);
 
@@ -40,6 +41,14 @@ export function Header() {
         </h1>
       </div>
       <TimeDisplay />
+      <TextEditDialog
+        title="Edit Title"
+        label="Title"
+        value={title}
+        isOpen={isEditing}
+        onSave={setTitle}
+        onClose={closeDialog}
+      />
     </header>
   );
 }

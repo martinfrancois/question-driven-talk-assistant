@@ -5,7 +5,7 @@ import { StorageName } from "@/stores";
 import { StorageKey } from "../storage-keys";
 
 export class QrCodeComponentPage extends AppPage {
-  readonly qrCodeButton: Locator; // opens the URL prompt
+  readonly qrCodeButton: Locator; // opens the URL dialog
   readonly qrCodeSvg: Locator; // qr code itself as an SVG
   readonly qrCodePlaceholder: Locator; // placeholder text when URL is empty
   readonly resizeHandleBottomRight: Locator;
@@ -28,8 +28,8 @@ export class QrCodeComponentPage extends AppPage {
   }
 
   async setQrCodeURL(url: string) {
-    this.page.on("dialog", (dialog) => dialog.accept(url));
     await this.qrCodeButton.click();
+    await this.answerTextDialog(url);
   }
 
   async resizeQrCode(direction: "bottom-right" | "bottom-left") {
