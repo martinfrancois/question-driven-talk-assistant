@@ -4,6 +4,7 @@ import { AppPage } from "./pageobjects/AppPage";
 import { QuestionListPage } from "./pageobjects/QuestionListPage";
 import { v4 as uuidv4 } from "uuid";
 import { Question, StorageName } from "@/stores";
+import { StorageKey } from "./storage-keys";
 
 const createQuestion = (overrides: Partial<Question> = {}): Question => ({
   id: overrides.id ?? uuidv4(),
@@ -19,7 +20,9 @@ test.describe("QuestionItem e2e tests", () => {
 
   const setupQuestions = async (page: Page, questions: Question[]) => {
     appPage = new AppPage(page);
-    await appPage.seedLocalStorage(StorageName.QUESTIONS, { questions });
+    await appPage.seedLocalStorage(StorageName.QUESTIONS, {
+      [StorageKey.QUESTIONS]: questions,
+    });
     await appPage.goto();
     questionListPage = new QuestionListPage(page);
   };

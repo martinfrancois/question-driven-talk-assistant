@@ -5,6 +5,7 @@ import { HelpModalPage } from "./pageobjects/HelpModalPage";
 import { QuestionItemPage } from "./pageobjects/QuestionItemPage";
 import { QuestionListPage } from "./pageobjects/QuestionListPage";
 import { StorageName } from "@/stores";
+import { StorageKey } from "./storage-keys";
 
 test.describe("MainLayout e2e tests", () => {
   let mainLayoutPage: MainLayoutPage;
@@ -98,7 +99,9 @@ test.describe("MainLayout e2e tests that seed localStorage", () => {
 
   test("empty header in MainLayout should be editable", async () => {
     // given
-    await mainLayoutPage.seedLocalStorage(StorageName.LAYOUT, { title: "" });
+    await mainLayoutPage.seedLocalStorage(StorageName.LAYOUT, {
+      [StorageKey.TITLE]: "",
+    });
     await mainLayoutPage.goto();
     const newTitle = "New Title";
     expect(await mainLayoutPage.header.textContent()).not.toBe(newTitle);
@@ -112,7 +115,9 @@ test.describe("MainLayout e2e tests that seed localStorage", () => {
 
   test("empty footer in MainLayout should be editable", async () => {
     // given
-    await mainLayoutPage.seedLocalStorage(StorageName.LAYOUT, { footer: "" });
+    await mainLayoutPage.seedLocalStorage(StorageName.LAYOUT, {
+      [StorageKey.FOOTER]: "",
+    });
     await mainLayoutPage.goto();
     const newFooter = "New Footer";
     expect(await mainLayoutPage.footer.textContent()).not.toBe(newFooter);

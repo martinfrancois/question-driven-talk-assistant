@@ -1,5 +1,6 @@
 import { expect, Locator, Page } from "@playwright/test";
 import { Question, StorageName } from "@/stores";
+import { StorageKey } from "../storage-keys";
 
 /**
  * Loads the app. A module function rather than a method, so page objects that
@@ -101,7 +102,7 @@ export class AppPage {
     return (
       (await this.getLocalStorageData<Question[]>(
         StorageName.QUESTIONS,
-        "questions",
+        StorageKey.QUESTIONS,
       )) ?? []
     );
   }
@@ -110,7 +111,7 @@ export class AppPage {
     return (
       (await this.getLocalStorageData<boolean>(
         StorageName.ONBOARDING,
-        "tourCompleted",
+        StorageKey.TOUR_COMPLETED,
       )) === true
     );
   }
@@ -124,7 +125,7 @@ export class AppPage {
   async setTourCompleted(isTourCompleted: boolean): Promise<void> {
     return await this.setLocalStorageData<boolean>(
       StorageName.ONBOARDING,
-      "tourCompleted",
+      StorageKey.TOUR_COMPLETED,
       isTourCompleted,
     );
   }
@@ -146,7 +147,9 @@ export class AppPage {
       },
       { id: "last-question-id", text: "", answered: false, highlighted: false },
     ];
-    await this.seedLocalStorage(StorageName.QUESTIONS, { questions });
+    await this.seedLocalStorage(StorageName.QUESTIONS, {
+      [StorageKey.QUESTIONS]: questions,
+    });
     await loadApp(this.page);
     return questions;
   }
@@ -155,7 +158,7 @@ export class AppPage {
     return (
       (await this.getLocalStorageData<string>(
         StorageName.QR_CODE,
-        "qrCodeUrl",
+        StorageKey.QR_CODE_URL,
       )) ?? ""
     );
   }

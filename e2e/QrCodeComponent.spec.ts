@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { QrCodeComponentPage } from "./pageobjects/QrCodeComponentPage";
 import { StorageName } from "@/stores";
+import { StorageKey } from "./storage-keys";
 
 test.describe("QrCodeComponent e2e tests", () => {
   let qrCodeComponentPage: QrCodeComponentPage;
@@ -45,24 +46,24 @@ test.describe("QrCodeComponent e2e tests", () => {
     await qrCodeComponentPage.verifyNoUrl();
   });
 
-  ["bottom-right", "bottom-left"].forEach((resizeDirection: string) => {
-    test(`should resize QR code when dragging from ${resizeDirection}`, async () => {
+  (["bottom-right", "bottom-left"] as const).forEach((resizeDirection) => {
+    test(`should shrink the QR code when dragging inwards from ${resizeDirection}`, async () => {
       // given
       await qrCodeComponentPage.gotoWithExampleQrCodeUrl();
-      const initialSize = await qrCodeComponentPage.getLocalStorageData(
+      const initialSize = await qrCodeComponentPage.getLocalStorageData<number>(
         StorageName.QR_CODE,
-        "qrCodeSize",
+        StorageKey.QR_CODE_SIZE,
       );
 
       // when
-      await qrCodeComponentPage.resizeQrCode("bottom-right");
+      await qrCodeComponentPage.resizeQrCode(resizeDirection);
 
       // then
       const changedSize = await qrCodeComponentPage.getLocalStorageData(
         StorageName.QR_CODE,
-        "qrCodeSize",
+        StorageKey.QR_CODE_SIZE,
       );
-      expect(changedSize).not.toEqual(initialSize);
+      expect(changedSize).toBeLessThan(initialSize!);
     });
   });
 });
