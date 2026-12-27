@@ -113,6 +113,18 @@ export const generateMarkdownContent = (
   return markdownContent;
 };
 
+/** Returns null when the user cancels the dialog. */
+const pickFile = async (
+  opts: SaveFilePickerOptions,
+): Promise<FileSystemFileHandle | null> => {
+  try {
+    return await window.showSaveFilePicker(opts);
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") return null;
+    throw err;
+  }
+};
+
 /**
  * Saves the provided content to a file with the specified file name.
  *
@@ -147,7 +159,8 @@ export const saveFile = async (
         ],
       };
 
-      const handle = await window.showSaveFilePicker(opts);
+      const handle = await pickFile(opts);
+      if (!handle) return;
       const writable = await handle.createWritable();
       await writable.write(content);
       await writable.close();

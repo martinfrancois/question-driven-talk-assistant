@@ -191,6 +191,22 @@ describe("saveFile (properties)", () => {
     );
   });
 
+  it("logs nothing when the user cancels the picker", async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.string(), fc.string(), async (fileName, content) => {
+        const errSpy = vi.spyOn(console, "error").mockImplementation(vi.fn());
+        vi.stubGlobal(
+          "showSaveFilePicker",
+          vi.fn().mockRejectedValue(new DOMException("", "AbortError")),
+        );
+        await saveFile(fileName, content);
+        expect(errSpy).not.toHaveBeenCalled();
+        errSpy.mockRestore();
+        vi.unstubAllGlobals();
+      }),
+    );
+  });
+
   it("logs error when saveFile fails", async () => {
     await fc.assert(
       fc.property(fc.string(), fc.string(), async (fileName, content) => {
