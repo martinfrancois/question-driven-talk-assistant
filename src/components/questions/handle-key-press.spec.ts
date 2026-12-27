@@ -26,6 +26,18 @@ const caretOf = (textarea: HTMLTextAreaElement | null | undefined) => [
 
 describe("handleKeyPress", () => {
   describe("Backspace", () => {
+    it("leaves the shortcut that clears all questions alone in an empty question", () => {
+      const { store, press } = render(["First", ""]);
+
+      const preventDefault = press(1, "Backspace", {
+        ctrlKey: true,
+        shiftKey: true,
+      });
+
+      expect(store.removeQuestion).not.toHaveBeenCalled();
+      expect(preventDefault).not.toHaveBeenCalled();
+    });
+
     it("with key code 229 outside a composition still deletes a blank question", () => {
       const { press, store } = render(["previous", ""]);
 

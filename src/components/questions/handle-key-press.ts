@@ -220,7 +220,11 @@ interface KeyBinding {
  * modified presses, so Shift+Enter still inserts a line break.
  */
 const keyBindings = new Map<string, KeyBinding>([
-  ["Backspace", { accepts: () => true, handle: handleBackspace }],
+  // Ctrl+Shift+Backspace asks to clear all questions.
+  [
+    "Backspace",
+    { accepts: (e) => !(e.ctrlKey && e.shiftKey), handle: handleBackspace },
+  ],
   ["Enter", { accepts: hasNoModifier, handle: handleEnter }],
   ["ArrowDown", { accepts: hasNoModifier, handle: handleArrowDown }],
   ["ArrowUp", { accepts: hasNoModifier, handle: handleArrowUp }],
