@@ -15,7 +15,6 @@ describe("MainLayout", () => {
     localStorage.removeItem(StorageName.LAYOUT);
     localStorage.removeItem(StorageName.QUESTIONS);
     localStorage.removeItem(StorageName.QR_CODE);
-    vi.stubGlobal("prompt", () => null);
   });
 
   afterEach(() => {

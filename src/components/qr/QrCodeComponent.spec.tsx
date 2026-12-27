@@ -1,8 +1,13 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { renderHook, act } from "@testing-library/react";
 import QrCodeComponent from "./QrCodeComponent.tsx";
 import { ariaKeyShortcuts } from "@/lib/shortcuts.ts";
+import {
+  cancelTextEdit,
+  saveTextEdit,
+  textEditDialogTitle,
+} from "@/test-utils/text-edit-dialog.ts";
 import { StorageName, useSetQrCodeSize, useSetQrCodeUrl } from "@/stores";
 import { keyDown, pressKey } from "@/test-utils/keyboard.ts";
 import { interact } from "@/test-utils/react.ts";
@@ -18,21 +23,8 @@ const MAX_SIZE = 256;
  * qrcode.react (or in the size plumbing) fails the test.
  */
 describe("QrCodeComponent", () => {
-  let promptCalls: (string | undefined)[] = [];
-  let promptAnswer: string | null = null;
-
   beforeEach(() => {
-    promptCalls = [];
-    promptAnswer = null;
     localStorage.removeItem(StorageName.QR_CODE);
-    vi.stubGlobal("prompt", (message?: string) => {
-      promptCalls.push(message);
-      return promptAnswer;
-    });
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
   });
 
   const storeSetters = () =>
@@ -123,68 +115,65 @@ describe("QrCodeComponent", () => {
   it("asks for a new url when clicked and stores the answer", async () => {
     const { container } = await renderWith("https://example.com/old");
 
-    promptAnswer = "https://example.com/new";
     await interact(() => urlButton(container).click());
+    expect(textEditDialogTitle()).toBe("Enter QR Code URL");
+    await saveTextEdit("https://example.com/new");
 
-    expect(promptCalls).toEqual(["Enter QR Code URL"]);
     expect(urlButton(container).getAttribute("aria-label")).toBe(
       "QR Code. Click to change the URL",
     );
   });
 
-  it("keeps the url when the prompt is cancelled", async () => {
+  it("keeps the url when the dialog is cancelled", async () => {
     const { container } = await renderWith("https://example.com/keep");
 
-    promptAnswer = null;
     await interact(() => urlButton(container).click());
+    await cancelTextEdit();
 
     expect(
       container.querySelector("[data-testid='qr-code-svg']"),
     ).not.toBeNull();
   });
 
-  it("hides the QR code when the url is cleared through the prompt", async () => {
+  it("hides the QR code when the url is cleared through the dialog", async () => {
     const { container } = await renderWith("https://example.com/clear-me");
 
-    promptAnswer = "";
     await interact(() => urlButton(container).click());
 
+    await saveTextEdit("");
     expect(
       container.querySelector("[data-testid='qr-code-placeholder']"),
     ).not.toBeNull();
   });
 
-  it("opens the url prompt via the ctrl+shift+q hotkey", async () => {
+  it("opens the url dialog via the ctrl+shift+q hotkey", async () => {
     await renderWith("https://example.com/hotkey");
 
-    promptAnswer = null;
     await interact(() => {
       pressKey({ key: "Q", code: "KeyQ", ctrl: true, shift: true });
     });
 
-    expect(promptCalls).toEqual(["Enter QR Code URL"]);
+    expect(textEditDialogTitle()).toBe("Enter QR Code URL");
   });
 
-  it("opens the url prompt when Enter is pressed on the QR code", async () => {
+  it("opens the url dialog when Enter is pressed on the QR code", async () => {
     const { container } = await renderWith("https://example.com/enter");
 
-    promptAnswer = null;
     await interact(() => {
       keyDown({ key: "Enter", code: "Enter", target: urlButton(container) });
     });
 
-    expect(promptCalls).toEqual(["Enter QR Code URL"]);
+    expect(textEditDialogTitle()).toBe("Enter QR Code URL");
   });
 
-  it("opens the url prompt when Space is pressed on the QR code", async () => {
+  it("opens the url dialog when Space is pressed on the QR code", async () => {
     const { container } = await renderWith("https://example.com/space");
 
-    promptAnswer = null;
     await interact(() => {
       keyDown({ key: " ", code: "Space", target: urlButton(container) });
     });
 
-    expect(promptCalls).toEqual(["Enter QR Code URL"]);
+    expect(textEditDialogTitle()).toBe("Enter QR Code URL");
   });
 
   it("ignores unrelated keys on the QR code", async () => {
@@ -194,7 +183,7 @@ describe("QrCodeComponent", () => {
       keyDown({ key: "a", code: "KeyA", target: urlButton(container) });
     });
 
-    expect(promptCalls).toEqual([]);
+    expect(textEditDialogTitle()).toBeNull();
   });
 
   it("announces its keyboard shortcuts as key combinations", async () => {
@@ -363,7 +352,7 @@ describe("QrCodeComponent", () => {
     }
   });
 
-  it("does not open the url prompt when Enter or Space is pressed on a handle", async () => {
+  it("does not open the url dialog when Enter or Space is pressed on a handle", async () => {
     const { container } = await renderWith("https://example.com/handle-keys");
 
     await interact(() => {
@@ -375,17 +364,17 @@ describe("QrCodeComponent", () => {
       keyDown({ key: " ", code: "Space", target: handleAt(container, "left") });
     });
 
-    expect(promptCalls).toEqual([]);
+    expect(textEditDialogTitle()).toBeNull();
   });
 
-  it("does not open the url prompt when a handle is clicked without dragging", async () => {
+  it("does not open the url dialog when a handle is clicked without dragging", async () => {
     const { container } = await renderWith("https://example.com/handle-click");
 
     await interact(() => {
       handleAt(container, "right").click();
     });
 
-    expect(promptCalls).toEqual([]);
+    expect(textEditDialogTitle()).toBeNull();
   });
 
   it("prevents the default scroll behaviour of the arrow keys", async () => {
@@ -410,19 +399,8 @@ describe("QrCodeComponent", () => {
  * assert the size the component derives from the deltas react-aria reports.
  */
 describe("QrCodeComponent pointer resizing", () => {
-  let promptCalls: (string | undefined)[] = [];
-
   beforeEach(() => {
-    promptCalls = [];
     localStorage.removeItem(StorageName.QR_CODE);
-    vi.stubGlobal("prompt", (message?: string) => {
-      promptCalls.push(message);
-      return null;
-    });
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
   });
 
   const renderAtSize = async (size: number) => {
@@ -567,6 +545,6 @@ describe("QrCodeComponent pointer resizing", () => {
         ?.parentElement?.click();
     });
 
-    expect(promptCalls).toEqual([]);
+    expect(textEditDialogTitle()).toBeNull();
   });
 });

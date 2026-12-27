@@ -28,20 +28,20 @@ test.describe("Shortcuts e2e tests", () => {
       }, platform);
       const mainLayoutPage = new MainLayoutPage(page);
       await new QrCodeComponentPage(page).gotoWithExampleQrCodeUrl();
-      const prompts: string[] = [];
-      page.on("dialog", async (dialog) => {
-        prompts.push(dialog.message());
-        await dialog.dismiss();
-      });
 
       for (const { title, qrCode, qrCodeUrl } of [keys, ...alternates]) {
-        // when
-        prompts.length = 0;
-        await mainLayoutPage.press(title);
-        await mainLayoutPage.press(qrCodeUrl);
+        for (const [keys, name] of [
+          [title, "Edit Title"],
+          [qrCodeUrl, "Enter QR Code URL"],
+        ]) {
+          // when
+          await mainLayoutPage.press(keys);
 
-        // then
-        expect(prompts).toEqual(["Edit Title", "Enter QR Code URL"]);
+          // then
+          await expect(page.getByRole("dialog", { name })).toBeVisible();
+          await page.keyboard.press("Escape");
+          await expect(page.getByRole("dialog")).toBeHidden();
+        }
 
         // when
         await mainLayoutPage.press(qrCode);
