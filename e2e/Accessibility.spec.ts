@@ -136,4 +136,26 @@ test("should let Tab leave an empty list in both directions", async ({
 
   await page.keyboard.press("Shift+Tab");
   await expect(page.getByRole("checkbox")).toBeFocused();
+
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.getByTestId("time-display")).toBeFocused();
+});
+
+test("should leave shortcuts alone while a text is edited", async ({
+  page,
+}) => {
+  const mainLayoutPage = new MainLayoutPage(page);
+  await mainLayoutPage.goto();
+  await mainLayoutPage.header.click();
+  const input = page.getByRole("textbox", { name: "Title" });
+  await input.fill("Draft");
+
+  await input.press("Control+Shift+F");
+  await input.press("Control+Shift+Backspace");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Control+Shift+F");
+
+  await expect(page.getByRole("dialog")).toHaveAccessibleName("Edit Title");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
 });
