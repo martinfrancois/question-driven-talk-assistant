@@ -119,6 +119,25 @@ describe("useUndoDeletionShortcuts (properties)", () => {
     );
   });
 
+  it("leaves the questions behind a dialog alone", async () => {
+    await fc.assert(
+      fc.property(texts, (list) => {
+        const result = render();
+        clearList(result, list);
+        const dialog = mount(document.createElement("div"));
+        dialog.setAttribute("role", "dialog");
+        const button = document.createElement("button");
+        dialog.append(button);
+        button.focus();
+
+        expect(keyDown(undo).defaultPrevented).toBe(false);
+
+        expect(result.current.questions.map(({ text }) => text)).toEqual([""]);
+        reset(result);
+      }),
+    );
+  });
+
   it("focuses and announces what it undid and redid", async () => {
     await fc.assert(
       fc.property(texts, (list) => {

@@ -7,10 +7,14 @@ import { interact } from "./react.ts";
 const dialog = (): HTMLElement | null =>
   document.querySelector("[data-testid='text-edit-dialog']");
 
-const button = (name: string): HTMLButtonElement | undefined =>
-  Array.from(dialog()?.querySelectorAll("button") ?? []).find(
-    (candidate) => candidate.textContent === name,
-  );
+const clickButton = (name: string): Promise<void> =>
+  interact(() => {
+    const button = Array.from(dialog()?.querySelectorAll("button") ?? []).find(
+      (candidate) => candidate.textContent === name,
+    );
+    if (!button) throw new Error(`no ${name} button in the text edit dialog`);
+    button.click();
+  });
 
 /** The title of the open dialog, or null when none is open. */
 export const textEditDialogTitle = (): string | null =>
@@ -19,12 +23,11 @@ export const textEditDialogTitle = (): string | null =>
 export const textEditInput = (): HTMLInputElement | null =>
   dialog()?.querySelector("input") ?? null;
 
-export const cancelTextEdit = (): Promise<void> =>
-  interact(() => button("Cancel")?.click());
+export const cancelTextEdit = (): Promise<void> => clickButton("Cancel");
 
 export const saveTextEdit = async (text: string): Promise<void> => {
   const input = textEditInput();
   if (!input) throw new Error("text edit dialog not open");
   input.value = text;
-  await interact(() => button("Save")?.click());
+  await clickButton("Save");
 };
