@@ -2,6 +2,7 @@ import { expect, Locator, Page } from "@playwright/test";
 import { AppPage } from "./AppPage";
 import { MainLayoutPage } from "./MainLayoutPage";
 import { StorageName } from "@/stores";
+import { StorageKey } from "../storage-keys";
 
 export class QrCodeComponentPage extends AppPage {
   readonly qrCodeButton: Locator; // opens the URL prompt
@@ -46,8 +47,9 @@ export class QrCodeComponentPage extends AppPage {
   /** Opens the app with an example QR code URL in localStorage. */
   async gotoWithExampleQrCodeUrl() {
     await this.seedLocalStorage(StorageName.QR_CODE, {
-      qrCodeUrl: "https://example.com",
-    }); // TODO refactor keys to be defined in an enum or const for reuse
+      [StorageKey.QR_CODE_URL]: "https://example.com",
+      [StorageKey.QR_CODE_SIZE]: 100,
+    });
     await this.goto();
   }
 
