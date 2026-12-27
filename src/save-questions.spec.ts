@@ -371,7 +371,7 @@ describe("saveFile", () => {
       ]);
     });
 
-    it("swallows the abort raised when the user dismisses the picker", async () => {
+    it("does not report it when the user cancels the picker", async () => {
       const consoleError = vi
         .spyOn(console, "error")
         .mockImplementation(() => undefined);
@@ -382,6 +382,25 @@ describe("saveFile", () => {
       testWindow.showSaveFilePicker = () => Promise.reject(abort);
 
       await expect(saveFile(FILE_NAME, CONTENT)).resolves.toBeUndefined();
+
+      expect(consoleError).not.toHaveBeenCalled();
+    });
+
+    it("reports a write that the browser aborts", async () => {
+      const consoleError = vi
+        .spyOn(console, "error")
+        .mockImplementation(() => undefined);
+      const abort = new DOMException("Blocked by a scan.", "AbortError");
+      testWindow.showSaveFilePicker = () =>
+        Promise.resolve({
+          createWritable: () =>
+            Promise.resolve({
+              write: () => Promise.resolve(),
+              close: () => Promise.reject(abort),
+            }),
+        } as unknown as FileSystemFileHandle);
+
+      await saveFile(FILE_NAME, CONTENT);
 
       expect(consoleError).toHaveBeenCalledWith("Error saving file:", abort);
     });
