@@ -82,7 +82,7 @@ export type TabAction =
  * - Shift+Tab: move focus to previous question when possible
  * - Tab on non-last question: move focus to next question
  * - Tab on last question with non-empty text: add a new question and focus it
- * - Otherwise: do nothing
+ * - Otherwise: leave the key to the browser, which moves focus out of the list
  */
 export function decideTabAction(params: {
   shiftKey: boolean;

@@ -5,6 +5,7 @@ import { useShortcut } from "@/components/hooks/use-shortcut.ts";
 import { ariaKeyShortcuts } from "@/lib/shortcuts.ts";
 import { TextEditDialog } from "@/components/ui/TextEditDialog.tsx";
 import {
+  announce,
   useQrCodeUrl,
   useSetQrCodeUrl,
   useQrCodeSize,
@@ -23,6 +24,12 @@ export default function QrCodeComponent(): JSX.Element {
 
   const editUrl = useCallback(() => setIsEditing(true), []);
   const closeDialog = useCallback(() => setIsEditing(false), []);
+
+  const saveUrl = (newUrl: string) => {
+    if (newUrl === url) return;
+    setUrl(newUrl);
+    announce(newUrl ? `QR code now links to ${newUrl}.` : "QR code hidden.");
+  };
 
   useShortcut("editQrCodeUrl", editUrl);
 
@@ -110,7 +117,7 @@ export default function QrCodeComponent(): JSX.Element {
         value={url}
         inputMode="url"
         isOpen={isEditing}
-        onSave={setUrl}
+        onSave={saveUrl}
         onClose={closeDialog}
       />
     </div>

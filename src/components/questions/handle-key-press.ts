@@ -106,14 +106,14 @@ function deleteQuestion(target: DeleteTarget, ctx: KeyPressContext): void {
   if (target === "firstNext") {
     removeQuestion(0);
     if (focusQuestion(questionRefs, questions[1].id, atStart)) {
-      announceLiveRegion("First question was deleted."); // TODO not read out?
+      announceLiveRegion("First question was deleted.");
     }
     return;
   }
   removeQuestion(currentIndex);
   setTimeout(() => {
     if (focusQuestion(questionRefs, questions[currentIndex - 1].id, atEnd)) {
-      announceLiveRegion("Deleted question."); // TODO not read out?
+      announceLiveRegion("Deleted question.");
     }
   }, 0);
 }
@@ -189,20 +189,20 @@ function handleArrowUp(e: MinimalKeyboardEvent, ctx: KeyPressContext): void {
 
 function handleTab(e: MinimalKeyboardEvent, ctx: KeyPressContext): void {
   const { questions, currentIndex, isCurrentEmpty, questionRefs } = ctx;
-  // Tab and Shift+Tab never leave the question list, even when there is
-  // nothing to move to.
-  e.preventDefault();
   const action = decideTabAction({
     shiftKey: e.shiftKey,
     currentIndex,
     questionsLength: questions.length,
     isCurrentEmpty,
   });
+  // With no question to move to, the browser moves focus out of the list.
+  if (action.type === "none") return;
+  e.preventDefault();
   if (action.type === "focusNext") {
     focusQuestion(questionRefs, questions[currentIndex + 1].id, atEnd);
   } else if (action.type === "focusPrev") {
     focusQuestion(questionRefs, questions[currentIndex - 1].id, atEnd);
-  } else if (action.type === "createNewAndFocus") {
+  } else {
     createAndFocus(ctx.addQuestion, ctx);
   }
 }

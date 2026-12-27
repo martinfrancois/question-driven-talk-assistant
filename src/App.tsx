@@ -20,6 +20,7 @@ import { Help } from "./components/help/Help.tsx";
 import MainLayout from "./components/layout/MainLayout.tsx";
 import { FullScreenQrCode } from "./components/qr/FullScreenQrCode.tsx";
 import { ClearQuestionsModal } from "./components/questions/ClearQuestionsModal.tsx";
+import { LiveRegion } from "./components/ui/LiveRegion.tsx";
 import { useShortcut } from "./components/hooks/use-shortcut.ts";
 import { useDarkModeClassName } from "./components/hooks/dark-mode-classnames.ts";
 
@@ -87,6 +88,7 @@ const App = (): JSX.Element => {
       <FullScreenQrCode />
       <Help />
       <PWABadge />
+      <LiveRegion />
       {!isTourCompleted && (
         <Suspense fallback={null}>
           <GuidedTour />
