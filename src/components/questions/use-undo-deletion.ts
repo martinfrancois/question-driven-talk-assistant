@@ -32,8 +32,10 @@ export function useUndoDeletionShortcuts(
   const undoDeletion = useUndoDeletion();
   const redoDeletion = useRedoDeletion();
 
-  const isTypingNewer = (): boolean => {
+  /** Also keeps the questions behind an open dialog as they are. */
+  const isBrowsersTurn = (): boolean => {
     const focused = document.activeElement;
+    if (focused?.closest("[role='dialog']")) return true;
     for (const [id, ref] of questionRefs.current) {
       const textarea = ref.current;
       if (textarea && textarea === focused) {
@@ -58,11 +60,11 @@ export function useUndoDeletionShortcuts(
   useShortcut(
     "undoDeletion",
     () => finish(undoDeletion(), (questions) => `Restored ${questions}.`),
-    { leaveToBrowser: () => undoable.length === 0 || isTypingNewer() },
+    { leaveToBrowser: () => undoable.length === 0 || isBrowsersTurn() },
   );
   useShortcut(
     "redoDeletion",
     () => finish(redoDeletion(), (questions) => `Deleted ${questions} again.`),
-    { leaveToBrowser: () => redoable.length === 0 || isTypingNewer() },
+    { leaveToBrowser: () => redoable.length === 0 || isBrowsersTurn() },
   );
 }

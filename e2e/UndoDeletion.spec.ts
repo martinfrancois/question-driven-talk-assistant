@@ -160,4 +160,36 @@ test.describe("Undo deletion e2e tests", () => {
     await expect(title).toHaveValue("Ask me anything");
     expect(await modalPage.getQuestions()).toHaveLength(1);
   });
+
+  for (const { dialog, openDialog } of [
+    {
+      dialog: "Help",
+      openDialog: (page: Page) => page.keyboard.press("Control+h"),
+    },
+    {
+      dialog: "the title dialog",
+      openDialog: async (page: Page) => {
+        await page.getByTestId("main-header").click();
+        await page.getByRole("button", { name: "Cancel" }).focus();
+      },
+    },
+  ]) {
+    test(`should not change the questions behind ${dialog}`, async ({
+      page,
+    }) => {
+      // given
+      await open(page, ["First", "Second"]);
+      await clearList(page);
+      await openDialog(page);
+      await expect(page.getByRole("dialog")).toBeVisible();
+
+      // when
+      await page.keyboard.press(UNDO);
+      await page.keyboard.press("Escape");
+
+      // then
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expectTexts(page, [""]);
+    });
+  }
 });
