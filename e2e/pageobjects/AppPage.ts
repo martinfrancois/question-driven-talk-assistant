@@ -23,12 +23,7 @@ export class AppPage {
 
     // fail the test immediately when a warning or error is logged to the console
     page.on("console", (message) => {
-      if (
-        (message.type() === "error" || message.type() === "warning") &&
-        !message // TODO remove when react-joyride stopped using InstallTrigger on Firefox
-          .text()
-          .startsWith('[JavaScript Warning: "InstallTrigger is deprecated')
-      ) {
+      if (message.type() === "error" || message.type() === "warning") {
         throw new Error(message.text());
       }
     });
