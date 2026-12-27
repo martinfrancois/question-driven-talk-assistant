@@ -89,8 +89,15 @@ export const HelpModal = ({ isOpen, onClose }: HelpModalProps): JSX.Element => {
           </DialogHeader>
           <div className="flex max-h-[70vh] overflow-y-auto pt-0 pb-0">
             <div className="flex flex-1 flex-col pr-2">
-              <div className="modal scrollbar-minimal overflow-y-auto p-2">
-                <div className="font-normal" tabIndex={0}>
+              {/* Firefox makes every scroll container a Tab stop, so a focusable
+                  child inside one would trap Shift+Tab between the two. */}
+              <div
+                className="modal scrollbar-minimal overflow-y-auto p-2"
+                tabIndex={0}
+                role="region"
+                aria-label="Keyboard shortcuts"
+              >
+                <div className="font-normal">
                   <table className="w-full text-left">
                     <caption className="sr-only">
                       Keyboard Shortcuts and Descriptions
