@@ -14,7 +14,7 @@ jobs:
     permissions:
       issues: write
       pull-requests: read
-    uses: martinfrancois/.github/.github/workflows/claim-reminders.yml@0ced3c2b8b17c53f6e0dcb6c0733f2de5c01a58b # v1.6.0
+    uses: martinfrancois/.github/.github/workflows/claim-reminders.yml@853c5c1b02c4d99c7fe79b5705ca8d86fcee99c5 # v1.7.0
     with:
       nudge-after-days: 14
       unassign-after-days: 7
