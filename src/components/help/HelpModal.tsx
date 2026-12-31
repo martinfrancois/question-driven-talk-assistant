@@ -7,7 +7,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useRegisterSW } from "virtual:pwa-register/react";
-import { SelectableTextFocusLock } from "../ui/SelectableTextFocusLock.tsx";
 import { About } from "./About";
 import { useRestartTour } from "@/stores";
 import { shortcutKeys, type ShortcutName } from "@/lib/shortcuts.ts";
@@ -60,80 +59,79 @@ export const HelpModal = ({ isOpen, onClose }: HelpModalProps): JSX.Element => {
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
+        autoFocus={false}
         data-testid="help-modal"
         className={`${darkModeClassName} max-w-6xl bg-white text-neutral-950 dark:bg-neutral-800 dark:text-neutral-50`}
       >
-        <SelectableTextFocusLock autoFocus={false}>
-          <DialogHeader>
-            <DialogTitle className="pl-4 text-2xl font-semibold text-neutral-950 dark:text-neutral-50">
-              Help
-            </DialogTitle>
-            <DialogDescription className="sr-only">
-              Help dialog containing information about shortcuts, features,{" "}
-              {needRefresh ? "a button to upgrade to the latest version, " : ""}
-              and a button to restart the guided tour.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex max-h-[70vh] overflow-y-auto pt-0 pb-0">
-            <div className="flex flex-1 flex-col pr-2">
-              {/* Firefox makes every scroll container a Tab stop, so a focusable
+        <DialogHeader>
+          <DialogTitle className="pl-4 text-2xl font-semibold text-neutral-950 dark:text-neutral-50">
+            Help
+          </DialogTitle>
+          <DialogDescription className="sr-only">
+            Help dialog containing information about shortcuts, features,{" "}
+            {needRefresh ? "a button to upgrade to the latest version, " : ""}
+            and a button to restart the guided tour.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="flex max-h-[70vh] overflow-y-auto pt-0 pb-0">
+          <div className="flex flex-1 flex-col pr-2">
+            {/* Firefox makes every scroll container a Tab stop, so a focusable
                   child inside one would trap Shift+Tab between the two. */}
-              <div
-                className="modal scrollbar-minimal overflow-y-auto p-2"
-                tabIndex={0}
-                role="region"
-                aria-label="Keyboard shortcuts"
-              >
-                <div className="font-normal">
-                  <table className="w-full text-left">
-                    <caption className="sr-only">
-                      Keyboard Shortcuts and Descriptions
-                    </caption>
-                    <thead className="text-neutral-950 dark:text-neutral-50">
-                      <tr>
-                        <th
-                          scope="col"
-                          className="border-b px-2 py-2 font-semibold"
-                        >
-                          Shortcut
-                        </th>
-                        <th
-                          scope="col"
-                          className="border-b px-2 py-2 font-semibold"
-                        >
-                          Description
-                        </th>
-                      </tr>
-                    </thead>
-                    <Features />
-                    <ManagingQuestions />
-                    <ReorderingQuestions />
-                    <Navigation />
-                    <HighlightingAndAnswering />
-                  </table>
-                </div>
+            <div
+              className="modal scrollbar-minimal overflow-y-auto p-2"
+              tabIndex={0}
+              role="region"
+              aria-label="Keyboard shortcuts"
+            >
+              <div className="font-normal">
+                <table className="w-full text-left">
+                  <caption className="sr-only">
+                    Keyboard Shortcuts and Descriptions
+                  </caption>
+                  <thead className="text-neutral-950 dark:text-neutral-50">
+                    <tr>
+                      <th
+                        scope="col"
+                        className="border-b px-2 py-2 font-semibold"
+                      >
+                        Shortcut
+                      </th>
+                      <th
+                        scope="col"
+                        className="border-b px-2 py-2 font-semibold"
+                      >
+                        Description
+                      </th>
+                    </tr>
+                  </thead>
+                  <Features />
+                  <ManagingQuestions />
+                  <ReorderingQuestions />
+                  <Navigation />
+                  <HighlightingAndAnswering />
+                </table>
               </div>
-              {/* Sidebar on the bottom for smaller screens */}
-              <aside className="border-t pt-4 pr-4 pl-4 lg:hidden">
-                <About
-                  newVersionAvailable={needRefresh}
-                  updateVersion={handleUpdate}
-                  onRestartTour={onRestartTourAndClose}
-                />
-              </aside>
             </div>
-            {/* Sidebar on the right for larger screens */}
-            <aside className="hidden w-65 shrink-0 flex-col border-l pl-4 lg:flex">
-              <div className="flex h-full flex-col justify-between">
-                <About
-                  newVersionAvailable={needRefresh}
-                  updateVersion={handleUpdate}
-                  onRestartTour={onRestartTourAndClose}
-                />
-              </div>
+            {/* Sidebar on the bottom for smaller screens */}
+            <aside className="border-t pt-4 pr-4 pl-4 lg:hidden">
+              <About
+                newVersionAvailable={needRefresh}
+                updateVersion={handleUpdate}
+                onRestartTour={onRestartTourAndClose}
+              />
             </aside>
           </div>
-        </SelectableTextFocusLock>
+          {/* Sidebar on the right for larger screens */}
+          <aside className="hidden w-65 shrink-0 flex-col border-l pl-4 lg:flex">
+            <div className="flex h-full flex-col justify-between">
+              <About
+                newVersionAvailable={needRefresh}
+                updateVersion={handleUpdate}
+                onRestartTour={onRestartTourAndClose}
+              />
+            </div>
+          </aside>
+        </div>
       </DialogContent>
     </Dialog>
   );

@@ -41,6 +41,23 @@ test.describe("MainLayout e2e tests", () => {
     });
   });
 
+  test("should reach Close from the title field without saving edits", async ({
+    page,
+  }) => {
+    const title = await mainLayoutPage.header.innerText();
+    await mainLayoutPage.header.press("Enter");
+    const dialog = page.getByRole("dialog");
+    const input = dialog.getByRole("textbox");
+    await expect(input).toBeFocused();
+    await input.fill("Unsaved title");
+
+    await page.keyboard.press("Shift+Tab");
+    await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(dialog).toBeHidden();
+    await expect(mainLayoutPage.header).toHaveText(title);
+  });
+
   test("should edit footer in MainLayout", async () => {
     // given
     const newFooter = "New Footer";
