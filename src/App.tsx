@@ -35,7 +35,7 @@ import { useDarkModeClassName } from "./components/hooks/dark-mode-classnames.ts
  * - Save content to file (Ctrl+S)
  * - Initializes layout, modals, and onboarding flow
  *
- * Also triggers localStorage migration and manages dark mode styling.
+ * Also manages dark mode styling.
  * Note: the app's shortcuts replace what the browser does with the same keys,
  * such as Ctrl+F for "Find".
  */
