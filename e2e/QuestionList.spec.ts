@@ -46,6 +46,45 @@ test.describe("QuestionList e2e tests", () => {
     await verifyOrderChanged(questionsBefore);
   });
 
+  test("moves the adjacent row by the full height of a dragged multiline question", async ({
+    page,
+  }) => {
+    const questions = await questionListPage.preloadQuestionData();
+    const tall = page.getByTestId(`question-item-${questions[1].id}`);
+    const short = page.getByTestId(`question-item-${questions[2].id}`);
+    const handle = tall.getByTestId("reorder-button");
+    await handle.hover();
+
+    const from = await handle.boundingBox();
+    const source = await tall.boundingBox();
+    const target = await short.boundingBox();
+    if (!from || !source || !target)
+      throw new Error("Question rows should be visible");
+    expect(source.height).toBeGreaterThan(target.height);
+
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    try {
+      await page.mouse.move(
+        from.x + from.width / 2,
+        target.y + target.height / 2,
+        { steps: 8 },
+      );
+      // A short row must move the full distance to the tall row's former top.
+      // Measuring just the two handles leaves the rows visually overlapping.
+      await expect
+        .poll(async () => (await short.boundingBox())?.y)
+        .toBeCloseTo(source.y, 0);
+    } finally {
+      await page.mouse.up();
+    }
+    await questionListPage.expectEqualQuestionTexts([
+      questions[0],
+      questions[2],
+      questions[1],
+    ]);
+  });
+
   test("should be able to drag and drop questions up in QuestionList", async () => {
     // given
     const questionsBefore = await questionListPage.preloadQuestionData();

@@ -58,6 +58,7 @@ const QuestionItem: FC<QuestionItemProps> = ({
   const {
     attributes,
     listeners,
+    setActivatorNodeRef,
     setNodeRef,
     transform,
     transition,
@@ -136,13 +137,14 @@ const QuestionItem: FC<QuestionItemProps> = ({
 
   return (
     <div
+      ref={setNodeRef}
       role="listitem"
       style={style}
       className={`flex items-center space-x-2 p-2 ${bgColor}`}
       data-testid={`question-item-${question.id}`}
     >
       <span
-        ref={setNodeRef}
+        ref={setActivatorNodeRef}
         {...attributes}
         {...listeners}
         className="mb-1.5 cursor-grab text-2xl opacity-0 transition-opacity hover:text-neutral-500 hover:opacity-100 focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
