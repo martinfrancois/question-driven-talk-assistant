@@ -228,7 +228,7 @@ function ManagingQuestions() {
         Add a new line within a question
       </KeysRow>
       <ShortcutRow name="clickCheckbox">
-        Clicks the checkbox of the currently focused question text
+        Click the checkbox of the currently focused question text
       </ShortcutRow>
       <KeysRow keys={["Backspace"]}>
         Delete the current question (if empty)
@@ -276,7 +276,7 @@ function HighlightingAndAnswering() {
   return (
     <Section title="Highlighting & Answering">
       <Row action="Click checkbox once">
-        Highlight the question you are answering
+        Highlight the question you&apos;re answering
       </Row>
       <Row action="Click highlighted checkbox">Mark question as answered</Row>
       <Row action="Click answered checkbox">Unmark as answered</Row>
