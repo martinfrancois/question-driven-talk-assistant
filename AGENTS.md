@@ -5,7 +5,7 @@
 - React + TypeScript web application built with Vite.
 - Styling with Tailwind CSS and shadcn/ui.
 - State management via Zustand.
-- Bun (1.2.14+) is the package manager and script runner.
+- Bun is the package manager and script runner. Use the version pinned in `package.json` under `packageManager`.
 
 ## Directory Structure
 
@@ -17,7 +17,7 @@
 - `e2e/` – Playwright end-to-end tests.
 - `public/` – static assets served at runtime.
 - `scripts/` – repository tooling that workflows run, with its tests next to it.
-- Config files: `vite.config.ts`, `vitest.config.ts`, `playwright.config.ts`, `tailwind.config.*`, `tsconfig*.json`.
+- Config files: `vite.config.ts`, `vitest.config.ts`, `playwright.config.ts`, `tsconfig*.json`.
 
 ## Tooling and Code Style
 
