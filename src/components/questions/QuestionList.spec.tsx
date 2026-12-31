@@ -23,11 +23,11 @@ describe("QuestionList", () => {
       setQuestions: useSetQuestions(),
     }));
 
-  const renderList = async () => {
+  const renderList = async (firstText = "Alpha") => {
     const hook = questionsHook();
     act(() => {
       hook.result.current.setQuestions([
-        { id: "a", text: "Alpha", answered: false, highlighted: false },
+        { id: "a", text: firstText, answered: false, highlighted: false },
         { id: "b", text: "Bravo", answered: false, highlighted: false },
         { id: "c", text: "Charlie", answered: false, highlighted: false },
       ]);
@@ -73,8 +73,9 @@ describe("QuestionList", () => {
     expect(texts(container)).toEqual(["Charlie", "Alpha", "Bravo"]);
   });
 
-  it("reorders the store when a question is dragged down with the keyboard", async () => {
-    const { container, hook } = await renderList();
+  it("reorders a multiline question using the keyboard drag handle", async () => {
+    const multiline = "Alpha\nSecond line\nThird line";
+    const { container, hook } = await renderList(multiline);
 
     const handles = container.querySelectorAll<HTMLElement>(
       "[data-testid='reorder-button']",
@@ -107,7 +108,7 @@ describe("QuestionList", () => {
       "a",
       "c",
     ]);
-    expect(texts(container)).toEqual(["Bravo", "Alpha", "Charlie"]);
+    expect(texts(container)).toEqual(["Bravo", multiline, "Charlie"]);
   });
 
   it("leaves the order alone when a drag is cancelled", async () => {

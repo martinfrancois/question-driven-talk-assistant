@@ -10,7 +10,7 @@ import {
 } from "@dnd-kit/core";
 import {
   SortableContext,
-  rectSortingStrategy,
+  verticalListSortingStrategy,
   sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
 import QuestionItem from "./QuestionItem.tsx";
@@ -107,7 +107,7 @@ const QuestionList: FC = () => {
     >
       <SortableContext
         items={questions.map((q) => q.id)}
-        strategy={rectSortingStrategy}
+        strategy={verticalListSortingStrategy}
       >
         <div className="space-y-0" role="list">
           {questions.map((question, index) => (
