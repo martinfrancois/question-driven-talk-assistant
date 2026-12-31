@@ -7,11 +7,12 @@ import {
   useSensors,
   KeyboardSensor,
   type DragEndEvent,
+  type KeyboardCoordinateGetter,
 } from "@dnd-kit/core";
 import {
   SortableContext,
+  hasSortableData,
   verticalListSortingStrategy,
-  sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
 import QuestionItem from "./QuestionItem.tsx";
 import { Question, useQuestions, useSetQuestions } from "@/stores";
@@ -57,6 +58,30 @@ const RegisteredQuestionItem: FC<RegisteredQuestionItemProps> = ({
   );
 };
 
+// closestCenter picks the row whose center is nearest, so the dragged row has to
+// be centered on its neighbor. The edges that sortableKeyboardCoordinates aligns
+// leave a tall row closest to its own place, and it wouldn't move.
+const adjacentRowCoordinates: KeyboardCoordinateGetter = (
+  event,
+  {
+    currentCoordinates,
+    context: { active, over, collisionRect, droppableRects },
+  },
+) => {
+  const step = { ArrowDown: 1, ArrowUp: -1 }[event.code];
+  if (!step || !collisionRect || !hasSortableData(active)) return undefined;
+  event.preventDefault();
+
+  const { items } = active.data.current.sortable;
+  const neighbor = items[items.indexOf(over?.id ?? active.id) + step];
+  const rect = droppableRects.get(neighbor);
+  if (!rect) return undefined;
+  return {
+    x: currentCoordinates.x,
+    y: rect.top + (rect.height - collisionRect.height) / 2,
+  };
+};
+
 const QuestionList: FC = () => {
   const questions = useQuestions();
   const setQuestions = useSetQuestions();
@@ -64,7 +89,7 @@ const QuestionList: FC = () => {
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
+      coordinateGetter: adjacentRowCoordinates,
     }),
   );
 
