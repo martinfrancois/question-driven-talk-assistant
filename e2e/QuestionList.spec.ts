@@ -85,6 +85,34 @@ test.describe("QuestionList e2e tests", () => {
     ]);
   });
 
+  test("moves a tall question past short ones with the keyboard", async ({
+    page,
+  }) => {
+    const questions = await questionListPage.preloadQuestionData();
+    const tall = page.getByTestId(`question-item-${questions[0].id}`);
+    await tall.getByRole("textbox").fill("line\n".repeat(8) + "line");
+    const rows = page.getByTestId(/^question-item-/);
+    const handle = tall.getByTestId("reorder-button");
+
+    for (const [key, index] of [
+      ["ArrowDown", 1],
+      ["ArrowUp", 0],
+    ] as const) {
+      await handle.focus();
+      await page.keyboard.press("Space");
+      await expect(handle).toHaveAttribute("aria-pressed", "true");
+      await page.keyboard.press(key);
+      await expect(page.locator("[id^='DndLiveRegion']")).toContainText(
+        `droppable area ${questions[1].id}`,
+      );
+      await page.keyboard.press("Space");
+      await expect(rows.nth(index)).toHaveAttribute(
+        "data-testid",
+        `question-item-${questions[0].id}`,
+      );
+    }
+  });
+
   test("should be able to drag and drop questions up in QuestionList", async () => {
     // given
     const questionsBefore = await questionListPage.preloadQuestionData();
