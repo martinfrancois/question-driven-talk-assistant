@@ -82,6 +82,12 @@
       "matchUpdateTypes": ["major"],
       "automerge": false,
       "addLabels": ["major update"]
+    },
+    {
+      "description": "Hold typescript below 7 until @typescript-eslint/* supports TypeScript 7 (eslint currently fails with 'typescript-eslint does not support TS 7.0.'). Match depName rather than packageName so the aliased @typescript/native (npm:typescript@7.x) dependency continues receiving TypeScript 7 updates. Tracked in #1263 and https://github.com/typescript-eslint/typescript-eslint/issues/10940; remove once @typescript-eslint/* supports TypeScript 7.",
+      "matchDatasources": ["npm"],
+      "matchDepNames": ["typescript"],
+      "allowedVersions": "<7"
     }
   ]
 }
