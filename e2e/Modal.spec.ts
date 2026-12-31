@@ -26,6 +26,20 @@ test.describe("Modal e2e tests", () => {
     await questionListPage.isInitialState();
   });
 
+  test("should reach Close after Clear without deleting questions", async ({
+    page,
+  }) => {
+    await expect(modalPage.cancelButton).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(modalPage.confirmButton).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Close" })).toBeFocused();
+
+    await page.keyboard.press("Enter");
+    await expect(modalPage.cancelButton).toBeHidden();
+    expect(await modalPage.getQuestions()).toEqual(initialQuestions);
+  });
+
   test("should leave all questions intact when canceling the modal", async () => {
     // when
     await modalPage.cancel();

@@ -14,7 +14,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog.tsx";
 import { Button } from "@/components/ui/button.tsx";
-import { SelectableTextFocusLock } from "./SelectableTextFocusLock.tsx";
 import { useDarkModeClassName } from "../hooks/dark-mode-classnames.ts";
 
 interface TextEditDialogProps {
@@ -67,6 +66,7 @@ export function TextEditDialog({
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
+        autoFocus={false}
         className={`${darkModeClassName} max-w-lg border border-neutral-300 bg-white text-neutral-950 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-50`}
         // The title and the field's label say everything there is to say.
         aria-describedby={undefined}
@@ -74,34 +74,32 @@ export function TextEditDialog({
         onKeyDown={keepShortcutsInside}
         data-testid="text-edit-dialog"
       >
-        <SelectableTextFocusLock autoFocus={false}>
-          <form onSubmit={save}>
-            <DialogHeader>
-              <DialogTitle className="text-xl font-bold">{title}</DialogTitle>
-            </DialogHeader>
-            <label htmlFor={inputId} className="block pt-4 pb-1 text-base">
-              {label}
-            </label>
-            <input
-              ref={inputRef}
-              id={inputId}
-              type="text"
-              inputMode={inputMode}
-              defaultValue={value}
-              autoComplete="off"
-              spellCheck={false}
-              className="mb-6 w-full rounded-md border border-neutral-500 bg-transparent px-3 py-2 text-lg focus:ring-3 focus:ring-blue-300 focus:outline-hidden"
-            />
-            <DialogFooter>
-              <DialogClose asChild>
-                <Button type="button">Cancel</Button>
-              </DialogClose>
-              <Button type="submit" variant="confirmSafe">
-                Save
-              </Button>
-            </DialogFooter>
-          </form>
-        </SelectableTextFocusLock>
+        <form onSubmit={save}>
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold">{title}</DialogTitle>
+          </DialogHeader>
+          <label htmlFor={inputId} className="block pt-4 pb-1 text-base">
+            {label}
+          </label>
+          <input
+            ref={inputRef}
+            id={inputId}
+            type="text"
+            inputMode={inputMode}
+            defaultValue={value}
+            autoComplete="off"
+            spellCheck={false}
+            className="mb-6 w-full rounded-md border border-neutral-500 bg-transparent px-3 py-2 text-lg focus:ring-3 focus:ring-blue-300 focus:outline-hidden"
+          />
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button type="button">Cancel</Button>
+            </DialogClose>
+            <Button type="submit" variant="confirmSafe">
+              Save
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );
