@@ -62,11 +62,12 @@ martinfrancois's rule for outside contributions, and for any agent working for a
 5. Install Playwright browsers (required even for unit tests): `bun x playwright install --with-deps`.
 6. Run unit tests: `bun run test:unit -- --browser.headless`.
    Run property-based tests: `bun run test:property -- --browser.headless`.
-7. For end-to-end tests:
-   - Start preview server: `bun run preview -- --port 5173`.
-   - In another terminal, run: `bun run test:e2e`.
+7. Run end-to-end tests: `bun run test:e2e`.
+   They need the build from step 4. Playwright starts the preview server on port 5173 itself, or uses a server that already runs there, so stop `bun dev` first.
 8. Update unit test snapshots when necessary: `bun run test:unit:update`.
 9. Write commit messages in the imperative mood with concise summaries.
+
+With the browsers installed, `bun run check` runs steps 2 to 4, 6 and 7.
 
 ## Documentation-only Changes
 
@@ -80,6 +81,6 @@ Other checks (type checking, tests, build) are unnecessary.
 
 ## Continuous Integration
 
-GitHub Actions execute the same workflow: lint → format check → type check → build → install Playwright browsers → unit tests → property-based tests → start preview server → end-to-end tests. Matching these steps locally increases the likelihood of passing CI.
+GitHub Actions execute the same workflow: lint → format check → type check → build → install Playwright browsers → unit tests → property-based tests → end-to-end tests. Matching these steps locally increases the likelihood of passing CI.
 
 The dependency audit workflow is separate and isn't a pull request check. It runs `bun audit` on `main` every Monday and whenever `bun.lock` changes there, because Dependabot doesn't read `bun.lock`. While `bun audit` reports advisories, it keeps one open issue labelled `security` that lists them, and it closes that issue once the lockfile is clean. To see the report for another commit without touching the issue, run `scripts/bun-audit-issue/main.ts` locally as the comment at its top describes.
