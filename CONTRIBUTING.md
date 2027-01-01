@@ -90,9 +90,10 @@ bun run build
 bun run test:unit
 bun run test:property
 bun x playwright install --with-deps
-bun run preview -- --port 5173  # run this in a separate terminal window and keep it open
 bun run test:e2e
 ```
+
+Once the Playwright browsers are installed, `bun run check` runs all the other commands in this order. The end-to-end tests run against the last build: Playwright starts the preview server on port 5173 itself. If a server already runs on that port, Playwright uses that one, so stop `bun dev` first.
 
 #### Commit message style
 
