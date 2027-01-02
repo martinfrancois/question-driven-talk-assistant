@@ -67,7 +67,7 @@ describe("handleKeyPress", () => {
     });
 
     it("on a later line of a blank multi-line question removes one line break", () => {
-      const { press, store } = render(["\n\n"]);
+      const { press, store, textareas } = render(["\n\n"]);
 
       const preventDefault = press(0, "Backspace", { cursor: 2 });
 
@@ -77,6 +77,48 @@ describe("handleKeyPress", () => {
         "\n",
       );
       expect(store.adjustHeight).toHaveBeenCalledOnce();
+      expect(caretOf(textareas[0])).toEqual([1, 1]);
+    });
+
+    it("between the lines of a blank multi-line question keeps the caret in place", () => {
+      const { press, store, textareas } = render(["\n\n\n"]);
+
+      press(0, "Backspace", { cursor: 1 });
+
+      expect(store.updateQuestionText).toHaveBeenCalledExactlyOnceWith(
+        "q0",
+        "\n\n",
+      );
+      expect(caretOf(textareas[0])).toEqual([0, 0]);
+    });
+
+    it("with a blank multi-line question selected clears it and keeps the question", () => {
+      const { press, store, textareas } = render(["a", " \n \n "]);
+
+      const preventDefault = press(1, "Backspace", {
+        cursor: 0,
+        selectionEnd: 5,
+      });
+
+      expect(preventDefault).toHaveBeenCalled();
+      expect(store.updateQuestionText).toHaveBeenCalledExactlyOnceWith(
+        "q1",
+        "",
+      );
+      expect(store.removeQuestion).not.toHaveBeenCalled();
+      expect(caretOf(textareas[1])).toEqual([0, 0]);
+    });
+
+    it("with some lines of a blank multi-line question selected removes only those", () => {
+      const { press, store, textareas } = render(["\n\n\n\n"]);
+
+      press(0, "Backspace", { cursor: 1, selectionEnd: 3 });
+
+      expect(store.updateQuestionText).toHaveBeenCalledExactlyOnceWith(
+        "q0",
+        "\n\n",
+      );
+      expect(caretOf(textareas[0])).toEqual([1, 1]);
     });
 
     it("on a blank first question deletes it and focuses the next one at its start", () => {

@@ -1092,10 +1092,7 @@ exports[`QuestionItem Component with Zustand > Pressing Backspace on second line
       rows="1"
       spellcheck="false"
       style="height: 20px;"
-    >
-      
-
-    </textarea>
+    />
   </div>
   <div
     class="flex items-center space-x-2 p-2 bg-transparent"
