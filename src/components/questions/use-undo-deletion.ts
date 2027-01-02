@@ -35,7 +35,7 @@ export function useUndoDeletionShortcuts(
   /** Also keeps the questions behind an open dialog as they are. */
   const isBrowsersTurn = (): boolean => {
     const focused = document.activeElement;
-    if (focused?.closest("[role='dialog']")) return true;
+    if (focused?.closest("[role='dialog'], [role='alertdialog']")) return true;
     for (const [id, ref] of questionRefs.current) {
       const textarea = ref.current;
       if (textarea && textarea === focused) {

@@ -119,24 +119,49 @@ describe("useUndoDeletionShortcuts (properties)", () => {
     );
   });
 
-  it("leaves the questions behind a dialog alone", async () => {
-    await fc.assert(
-      fc.property(texts, (list) => {
-        const result = render();
-        clearList(result, list);
-        const dialog = mount(document.createElement("div"));
-        dialog.setAttribute("role", "dialog");
-        const button = document.createElement("button");
-        dialog.append(button);
-        button.focus();
+  it.each(["dialog", "alertdialog"])(
+    "leaves the questions and focus alone in a dialog with role %s",
+    async (role) => {
+      await fc.assert(
+        fc.property(texts, (list) => {
+          const result = render();
+          try {
+            clearList(result, list);
+            const dialog = mount(document.createElement("div"));
+            dialog.setAttribute("role", role);
+            const button = document.createElement("button");
+            dialog.append(button);
+            button.focus();
 
-        expect(keyDown(undo).defaultPrevented).toBe(false);
+            let event!: KeyboardEvent;
+            act(() => void (event = keyDown(undo)));
+            expect(event.defaultPrevented).toBe(false);
+            act(() => void vi.runAllTimers());
+            expect(result.current.questions.map(({ text }) => text)).toEqual([
+              "",
+            ]);
+            expect(document.activeElement).toBe(button);
 
-        expect(result.current.questions.map(({ text }) => text)).toEqual([""]);
-        reset(result);
-      }),
-    );
-  });
+            // Restore the questions directly to make redo available.
+            act(() => void result.current.undo());
+            expect(result.current.questions.map(({ text }) => text)).toEqual(
+              list,
+            );
+
+            act(() => void (event = keyDown(redo)));
+            expect(event.defaultPrevented).toBe(false);
+            act(() => void vi.runAllTimers());
+            expect(result.current.questions.map(({ text }) => text)).toEqual(
+              list,
+            );
+            expect(document.activeElement).toBe(button);
+          } finally {
+            reset(result);
+          }
+        }),
+      );
+    },
+  );
 
   it("focuses and announces what it undid and redid", async () => {
     await fc.assert(
