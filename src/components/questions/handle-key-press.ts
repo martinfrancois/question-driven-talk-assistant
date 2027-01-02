@@ -1,4 +1,5 @@
 import type { KeyboardEvent, RefObject } from "react";
+import { flushSync } from "react-dom";
 import { createEmptyQuestion } from "@/stores";
 import type {
   Question,
@@ -123,6 +124,7 @@ function handleBackspace(e: MinimalKeyboardEvent, ctx: KeyPressContext): void {
   const action = decideBackspaceAction({
     textareaValue: textarea.value,
     cursorPosition: textarea.selectionStart,
+    selectionEnd: textarea.selectionEnd,
     isCurrentTextEmpty: isCurrentEmpty,
     isMultiLineAndEmpty: isMultiLineAndEmptyText(textarea.value),
     currentIndex,
@@ -131,7 +133,10 @@ function handleBackspace(e: MinimalKeyboardEvent, ctx: KeyPressContext): void {
   if (action.type === "none") return;
   e.preventDefault();
   if (action.type === "updateText") {
-    ctx.updateQuestionText(question.id, action.newText);
+    // The browser moves the caret to the end when React writes the new text,
+    // so that has to happen before the caret is put back.
+    flushSync(() => ctx.updateQuestionText(question.id, action.newText));
+    textarea.setSelectionRange(action.caretPosition, action.caretPosition);
     ctx.adjustHeight();
   } else if (action.type === "deleteQuestion") {
     deleteQuestion(action.target, ctx);

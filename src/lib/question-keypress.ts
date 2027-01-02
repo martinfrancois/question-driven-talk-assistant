@@ -2,7 +2,7 @@ export type DeleteTarget = "firstNext" | "prev";
 
 export type BackspaceAction =
   | { type: "prevent" }
-  | { type: "updateText"; newText: string }
+  | { type: "updateText"; newText: string; caretPosition: number }
   | { type: "deleteQuestion"; target: DeleteTarget }
   | { type: "none" };
 
@@ -12,6 +12,8 @@ export type BackspaceAction =
 export function decideBackspaceAction(params: {
   textareaValue: string;
   cursorPosition: number;
+  /** End of the selected range; without one there is only a caret. */
+  selectionEnd?: number;
   isCurrentTextEmpty: boolean;
   isMultiLineAndEmpty: boolean;
   currentIndex: number;
@@ -20,11 +22,20 @@ export function decideBackspaceAction(params: {
   const {
     textareaValue,
     cursorPosition,
+    selectionEnd = cursorPosition,
     isCurrentTextEmpty,
     isMultiLineAndEmpty,
     currentIndex,
     questionsLength,
   } = params;
+
+  // Remove the selected part of an empty multi-line textarea
+  if (isMultiLineAndEmpty && selectionEnd > cursorPosition) {
+    const newText =
+      textareaValue.slice(0, cursorPosition) +
+      textareaValue.slice(selectionEnd);
+    return { type: "updateText", newText, caretPosition: cursorPosition };
+  }
 
   // Prevent action when cursor is on the first line of an empty multi-line textarea
   if (isMultiLineAndEmpty && cursorPosition === 0) {
@@ -36,7 +47,7 @@ export function decideBackspaceAction(params: {
     const newText =
       textareaValue.slice(0, cursorPosition - 1) +
       textareaValue.slice(cursorPosition);
-    return { type: "updateText", newText };
+    return { type: "updateText", newText, caretPosition: cursorPosition - 1 };
   }
 
   // Delete question if it is completely empty; the last one is kept

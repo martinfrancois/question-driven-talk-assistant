@@ -128,6 +128,50 @@ test.describe("QuestionItem e2e tests", () => {
       expect(updatedQuestion?.text).toBe("");
     });
 
+    test("should keep the cursor in place when Backspace is pressed between empty lines", async ({
+      page,
+    }) => {
+      // given
+      const emptyMultilineQuestion = createQuestion({ text: "\n\n\n" });
+      await setupQuestions(page, [emptyMultilineQuestion]);
+
+      const questionItemPage = getQuestionItemPage(
+        page,
+        emptyMultilineQuestion.id,
+      );
+      await questionItemPage.focusTextarea();
+      await questionItemPage.setCursorPosition(2);
+
+      // when
+      await questionItemPage.pressKey("Backspace");
+
+      // then
+      await questionItemPage.expectText("\n\n");
+      expect(await questionItemPage.getCursorPosition()).toBe(1);
+    });
+
+    test("should clear a multiline question with only empty lines when all of it is selected", async ({
+      page,
+    }) => {
+      // given
+      const emptyMultilineQuestion = createQuestion({ text: "\n\n" });
+      await setupQuestions(page, [emptyMultilineQuestion]);
+
+      const questionItemPage = getQuestionItemPage(
+        page,
+        emptyMultilineQuestion.id,
+      );
+      await questionItemPage.focusTextarea();
+      await questionItemPage.pressKey("ControlOrMeta+a");
+
+      // when
+      await questionItemPage.pressKey("Backspace");
+
+      // then
+      await questionItemPage.expectVisible();
+      await questionItemPage.expectText("");
+    });
+
     test("should delete character when Backspace is pressed in the middle of text", async ({
       page,
     }) => {

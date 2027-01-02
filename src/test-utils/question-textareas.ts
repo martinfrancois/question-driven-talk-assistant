@@ -38,7 +38,12 @@ export function renderQuestionTextareas(texts: string[]) {
   const textareas = questions.map(mountTextarea);
 
   const store = {
-    updateQuestionText: vi.fn<HandleKeyPressDeps["updateQuestionText"]>(),
+    updateQuestionText: vi.fn<HandleKeyPressDeps["updateQuestionText"]>(
+      (id, text) => {
+        const textarea = questionRefs.current.get(id)?.current;
+        if (textarea) textarea.value = text;
+      },
+    ),
     removeQuestion: vi.fn<HandleKeyPressDeps["removeQuestion"]>(),
     insertQuestion: vi.fn<HandleKeyPressDeps["insertQuestion"]>(
       (_index, question) => {
@@ -54,13 +59,15 @@ export function renderQuestionTextareas(texts: string[]) {
 
   /**
    * Places the caret in question `index` (at the end unless `cursor` is
-   * given) and presses `key` there. Returns the event's preventDefault spy.
+   * given), or selects from there to `selectionEnd`, and presses `key` there.
+   * Returns the event's preventDefault spy.
    */
   const press = (
     index: number,
     key: string,
     options: {
       cursor?: number;
+      selectionEnd?: number;
       shiftKey?: boolean;
       ctrlKey?: boolean;
       altKey?: boolean;
@@ -71,7 +78,7 @@ export function renderQuestionTextareas(texts: string[]) {
     const textarea = textareas[index];
     const cursor = options.cursor ?? textarea.value.length;
     textarea.focus();
-    textarea.setSelectionRange(cursor, cursor);
+    textarea.setSelectionRange(cursor, options.selectionEnd ?? cursor);
     const preventDefault = vi.fn<() => void>();
     handleKeyPress(
       {

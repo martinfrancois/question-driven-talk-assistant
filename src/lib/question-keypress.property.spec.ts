@@ -53,6 +53,33 @@ describe("question-keypress decisions (properties)", () => {
             textareaValue.slice(0, cursorPosition - 1) +
             textareaValue.slice(cursorPosition);
           expect(action.newText).toBe(expected);
+          expect(action.caretPosition).toBe(cursorPosition - 1);
+        },
+      ),
+    );
+  });
+
+  it("decideBackspaceAction removes the selected range when multiline empty", async () => {
+    await fc.assert(
+      fc.property(
+        fc.string(),
+        fc.string({ minLength: 1 }),
+        fc.string(),
+        (before, selected, after) => {
+          const action = decideBackspaceAction({
+            textareaValue: before + selected + after,
+            cursorPosition: before.length,
+            selectionEnd: before.length + selected.length,
+            isCurrentTextEmpty: true,
+            isMultiLineAndEmpty: true,
+            currentIndex: 0,
+            questionsLength: 2,
+          });
+          expect(action).toEqual({
+            type: "updateText",
+            newText: before + after,
+            caretPosition: before.length,
+          });
         },
       ),
     );
